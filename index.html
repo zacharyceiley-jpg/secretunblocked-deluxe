@@ -2438,7 +2438,7 @@ function loadFromDeluxe(onLoaded) {
         const action=isOwned?'<button class="secondary" disabled>'+(isCreator?'Your theme':'Owned')+'</button>':'<button class="primary" onclick="buyUserTheme(\''+theme.game_id+'\',this)">Buy · 6 🪙</button>';
         const previewAction='<button class="secondary" type="button" onclick="previewMarketplaceTheme(\''+theme.game_id+'\')">Preview</button>';
         const gift=isOwned&&!isCreator?'<button class="secondary" onclick="giftUserTheme(\''+theme.game_id+'\')">Gift · 5 🪙</button>':'';
-        return '<article class="exclusive-theme-card" data-marketplace-theme-owned="'+(isOwned?'true':'false')+'">'+preview+'<div class="exclusive-theme-body"><div class="theme-status'+(isOwned?' unlocked':'')+'">'+(isOwned?'✓ Owned':'Community theme')+'</div><h3>'+escapeHtml(theme.theme_name||"Untitled theme")+'</h3><p>'+escapeHtml(theme.games?.title||"Deluxe game")+' · by '+escapeHtml(creatorNames[theme.creator_id]||"Deluxe creator")+'</p><div class="theme-actions">'+previewAction+action+gift+'</div></div></article>';
+        return '<article class="exclusive-theme-card" data-marketplace-theme-id="'+theme.game_id+'" data-marketplace-theme-owned="'+(isOwned?'true':'false')+'">'+preview+'<div class="exclusive-theme-body"><div class="theme-status'+(isOwned?' unlocked':'')+'">'+(isOwned?'✓ Owned':'Community theme')+'</div><h3>'+escapeHtml(theme.theme_name||"Untitled theme")+'</h3><p>'+escapeHtml(theme.games?.title||"Deluxe game")+' · by '+escapeHtml(creatorNames[theme.creator_id]||"Deluxe creator")+'</p><div class="theme-actions">'+previewAction+action+gift+'</div></div></article>';
       }).join("")||'<div class="empty-state">No creator themes are available yet.</div>';
     }catch(error){grid.innerHTML='<div class="empty-state">Could not load community themes: '+escapeHtml(error.message||"Unknown error")+'</div>';}
   }
@@ -5408,7 +5408,7 @@ window.openGameDetails=function(id){
   const title=theme.theme_name||"Creator theme";
   $("marketplaceThemePreviewTitle").textContent=title;$("marketplaceThemePreviewHeading").textContent=title;
   $("marketplacePreviewSampleButton").style.background=accent;
-  const card=document.querySelector('[data-marketplace-theme-owned="'+gameId+'"]');
+  const card=document.querySelector('[data-marketplace-theme-id="'+gameId+'"]');
   $("marketplaceThemePreviewStatus").textContent="Live preview · "+(card?.dataset.marketplaceThemeOwned==="true"?"Unlocked in your collection":"Preview only — purchasing unlocks this theme");
   modal.classList.remove("hidden");
  };
