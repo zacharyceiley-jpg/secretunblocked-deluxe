@@ -208,7 +208,37 @@ body.light-mode .pilot-welcome{color:#626d80}
 *{box-sizing:border-box}button,input,textarea{font:inherit}button{cursor:pointer;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 12px}button:disabled{opacity:.45;cursor:not-allowed}.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 20px}.top .grow{flex:1}.wrap{max-width:1500px;margin:auto;padding:20px}.intro{display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.intro h1{font-size:27px;margin:0 0 6px}.muted{color:var(--muted)}.tools{display:flex;gap:8px;flex-wrap:wrap}.importbar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:14px}.field{width:100%;padding:11px 12px;border:1px solid var(--line);background:#090b0f;color:var(--text);border-radius:9px;min-width:0}.workspace{display:grid;grid-template-columns:220px minmax(0,1fr) minmax(280px,.85fr);gap:12px;min-height:65vh}.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.panelhead{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:750;display:flex;align-items:center;justify-content:space-between;gap:8px}.files{padding:8px;max-height:58vh;overflow:auto}.file{display:block;width:100%;text-align:left;background:transparent;border:0;padding:9px;border-radius:7px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file.active,.file:hover{background:#29243f}.editorbar{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid var(--line)}.editorbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}.editor{display:block;width:100%;height:53vh;resize:vertical;border:0;outline:0;background:#0a0c10;color:#e9e8ff;padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2}.preview{width:100%;height:65vh;background:white;border:0;display:block}.status{font-size:12px;color:var(--muted);padding:9px 12px;border-top:1px solid var(--line)}.drop{border:1px dashed #51477c;background:#171426;border-radius:12px;padding:14px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.drop strong{display:block;margin-bottom:4px}.notice{font-size:12px;color:var(--muted);line-height:1.5}.pilot{margin-top:14px;padding:15px;background:linear-gradient(135deg,#19152b,#14171d);border:1px solid #3c315f;border-radius:12px}.pilot h2{font-size:17px;margin:0 0 6px}.pilot textarea{width:100%;min-height:76px;resize:vertical;margin:10px 0;padding:11px;background:#0a0c10;border:1px solid var(--line);border-radius:9px;color:var(--text)}.pill{font-size:11px;color:#c4b8ff;border:1px solid #4b3d78;border-radius:999px;padding:4px 8px}.empty{padding:24px;text-align:center;color:var(--muted)}@media(max-width:1000px){.workspace{grid-template-columns:190px minmax(0,1fr)}.previewpanel{grid-column:1/-1}.preview{height:55vh}}@media(max-width:650px){.wrap{padding:12px}.workspace{grid-template-columns:1fr}.files{max-height:190px}.editor{height:45vh}.previewpanel{grid-column:auto}.top{padding:0 12px}.importbar{grid-template-columns:1fr}.intro h1{font-size:23px}}
 
 
-/* Seasonal bundles */
+  /* Marketplace 2.0 */
+  .marketplace-tabs{display:flex;align-items:center;gap:8px;padding:7px;margin:0 0 28px;border:1px solid rgba(255,255,255,.09);border-radius:16px;background:rgba(18,22,28,.66);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:inset 0 1px rgba(255,255,255,.06),0 14px 38px rgba(0,0,0,.16);position:sticky;top:78px;z-index:12}
+  .marketplace-tab{display:flex;align-items:center;justify-content:center;gap:9px;flex:1;min-width:0;padding:12px 16px;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);font-weight:750;transition:background .18s,border-color .18s,color .18s,transform .18s}
+  .marketplace-tab span{font-size:17px;line-height:1;color:currentColor}.marketplace-tab:hover{color:var(--text);background:rgba(255,255,255,.055)}
+  .marketplace-tab.active{color:#eafff2;background:linear-gradient(135deg,rgba(39,189,112,.23),rgba(53,208,127,.09));border-color:rgba(99,230,157,.34);box-shadow:inset 0 1px rgba(255,255,255,.09),0 6px 18px rgba(20,180,100,.08)}
+  .marketplace-panel[hidden]{display:none!important}.marketplace-panel{animation:marketplacePanelIn .2s ease both}
+  @keyframes marketplacePanelIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+  .marketplace-panel>.section-heading:first-child{margin-top:0}
+  .seasonal-bundle-card{position:relative;isolation:isolate;backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);background:linear-gradient(145deg,color-mix(in srgb,var(--season-accent) 17%,rgba(255,255,255,.075)),rgba(19,24,30,.84) 62%,rgba(255,255,255,.035));border:1px solid color-mix(in srgb,var(--season-accent) 42%,rgba(255,255,255,.16));box-shadow:inset 0 1px rgba(255,255,255,.19),inset 0 -1px rgba(255,255,255,.035),0 18px 42px rgba(0,0,0,.22);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  .seasonal-bundle-card::after{content:"";position:absolute;inset:0 0 auto;height:42%;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 55%);pointer-events:none;z-index:-1}
+  .seasonal-bundle-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--season-accent) 72%,white);box-shadow:inset 0 1px rgba(255,255,255,.23),0 24px 52px rgba(0,0,0,.28)}
+  .seasonal-bundle-card .seasonal-bundle-head{padding-top:18px}
+  .seasonal-price{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:10px 0 2px;font-size:14px}.seasonal-price del{color:var(--muted);font-size:12px}.seasonal-price strong{font-size:18px;color:#b7ffd0}.seasonal-sale-pill{font-size:10px;font-weight:900;letter-spacing:.08em;padding:4px 7px;border-radius:999px;background:rgba(34,197,94,.15);border:1px solid rgba(74,222,128,.35);color:#86efac}
+  .seasonal-admin-offer{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:11px;margin:12px 0 4px;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:rgba(0,0,0,.15)}
+  .seasonal-admin-offer label{display:block;color:var(--muted);font-size:11px}.seasonal-admin-offer input{display:block;width:100%;min-width:0;margin-top:5px;padding:8px;background:rgba(5,8,11,.72);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:12px}
+  .seasonal-admin-offer button{grid-column:1/-1}
+  .marketplace-theme-preview-modal{width:min(720px,100%);max-height:90vh;overflow:auto}
+  .marketplace-theme-preview-modal h2{margin:0 35px 16px 0}
+  .marketplace-theme-preview-canvas{min-height:310px;padding:18px;border-radius:16px;border:1px solid rgba(255,255,255,.22);background:#171923 center/cover no-repeat;color:#fff;overflow:hidden;box-shadow:inset 0 1px rgba(255,255,255,.12),0 18px 45px rgba(0,0,0,.22)}
+  .marketplace-preview-top{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 13px;border:1px solid rgba(255,255,255,.2);border-radius:11px;background:rgba(8,10,14,.48);backdrop-filter:blur(14px);font-size:10px;letter-spacing:.07em}
+  .marketplace-preview-top span{opacity:.78}.marketplace-preview-hero{margin:24px auto 18px;max-width:460px;text-align:center;padding:20px 18px;border:1px solid rgba(255,255,255,.23);border-radius:16px;background:rgba(8,10,14,.43);backdrop-filter:blur(16px)}
+  .marketplace-preview-chip{display:inline-block;padding:5px 9px;border:1px solid currentColor;border-radius:999px;font-size:9px;font-weight:850;letter-spacing:.12em}
+  .marketplace-preview-hero h3{font-size:clamp(24px,4vw,38px);margin:12px 0 7px}.marketplace-preview-hero p{font-size:13px;opacity:.84}
+  .marketplace-preview-hero button{margin-top:8px;background:var(--preview-accent,#35d07f);border-color:transparent;color:#07120b;font-weight:800}
+  .marketplace-preview-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.marketplace-preview-cards span{padding:15px 8px;text-align:center;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:rgba(8,10,14,.38);font-size:10px;font-weight:800;letter-spacing:.06em}
+  @media(max-width:620px){.marketplace-tabs{gap:4px;padding:5px;top:72px}.marketplace-tab{padding:11px 5px;gap:5px;font-size:12px}.marketplace-tab span{font-size:15px}.seasonal-admin-offer{grid-template-columns:1fr}.seasonal-admin-offer button{grid-column:auto}.marketplace-preview-top span{display:none}.marketplace-theme-preview-canvas{padding:11px;min-height:280px}}
+  body.light-mode .marketplace-tabs{background:rgba(255,255,255,.78);border-color:rgba(35,45,65,.12);box-shadow:0 14px 38px rgba(30,40,60,.08)}
+  body.light-mode .marketplace-tab.active{color:#14532d;background:rgba(34,197,94,.12)}
+  body.light-mode .seasonal-bundle-card{background:linear-gradient(145deg,color-mix(in srgb,var(--season-accent) 12%,rgba(255,255,255,.95)),rgba(255,255,255,.88));box-shadow:inset 0 1px white,0 14px 34px rgba(30,40,60,.09)}
+
+  /* Seasonal bundles */
 .seasonal-bundle-card{--season-accent:#f59e0b;background:linear-gradient(145deg,color-mix(in srgb,var(--season-accent) 13%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--season-accent) 48%,var(--line));border-radius:18px;overflow:hidden;min-width:0}
 .seasonal-bundle-card[data-season="winter"]{--season-accent:#f1f5f9}.seasonal-bundle-card[data-season="spring"]{--season-accent:#4ade80}.seasonal-bundle-card[data-season="festive"]{--season-accent:#ef4444}.seasonal-bundle-card[data-season="easter"]{--season-accent:#ec4899}
 .seasonal-bundle-head{padding:16px 17px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--season-accent);font-weight:850}
@@ -613,17 +643,49 @@ body{
 
 
     <section id="marketplacePage" class="page">
-      <div class="page-title"><p class="eyebrow">DELUXE ECONOMY</p><h1>Delubux Marketplace</h1><p>Earn daily rewards, explore seasonal bundles and discover community themes.</p></div>
-      <div class="marketplace-reward-bar"><div><span class="marketplace-bar-kicker">DAILY REWARDS</span><strong>Keep earning Delubux</strong><small>Claim your daily reward and complete tasks to earn more.</small></div><div class="marketplace-bar-balance" id="marketplaceRewardBalance">Your Delubux balance</div></div>
-      <div class="section-heading marketplace-section-heading"><h2>Daily Rewards</h2></div>
-      <article class="exclusive-theme-card marketplace-daily-card"><div class="exclusive-theme-body"><div class="marketplace-daily-top"><div><h3>Daily reward · 10 Delubux</h3><p>Claim once every 24 hours.</p></div><button class="primary" id="claimDailyReward" onclick="claimDailyDelubux()">Claim 10 Delubux</button></div><div id="dailyRewardMessage" class="theme-message"></div><div class="marketplace-task-heading"><h3>Daily Tasks</h3><p>Complete activities around Deluxe to earn <strong>50 Delubux each</strong>. Tasks reset daily.</p></div><div id="dailyTasksList" class="settings-grid"><div class="loading">Loading daily tasks…</div></div><div id="dailyTasksMessage" class="theme-message" aria-live="polite"></div></div></article>
-      <div class="section-heading marketplace-section-heading"><h2>Seasonal Bundles</h2></div><p class="settings-note">Limited seasonal collections with three games in every pack. Gifting seasonal bundles is 15% cheaper than buying one for yourself.</p>
-      <details class="marketplace-collapsible" id="seasonalBundlesDisclosure" open><summary><span><strong>Browse Seasonal Bundles</strong><small>Expand or collapse the seasonal collection</small></span><span class="marketplace-chevron" aria-hidden="true">⌄</span></summary><div class="marketplace-collapsible-content"><div id="seasonalMarketplaceGrid" class="seasonal-bundle-grid"><div class="loading">Loading seasonal bundles…</div></div></div></details>
-      <div class="section-heading marketplace-section-heading"><h2>Themes</h2></div><p class="settings-note">Purchase themes made by Deluxe creators for 6 Delubux, or gift a theme you already own for 5 Delubux.</p>
-      <div class="marketplace-search-wrap"><span aria-hidden="true">⌕</span><input id="marketplaceSearch" type="search" placeholder="Search seasonal bundles and themes…" autocomplete="off" aria-label="Search seasonal bundles and themes"></div>
-      <div id="communityThemeMarketplaceGrid" class="settings-grid"><div class="loading">Loading community themes…</div></div><div id="communityThemeMarketplaceMessage" class="theme-message" role="status"></div>
-      <div class="section-heading marketplace-section-heading"><h2>Account Roles</h2></div><p class="settings-note">Bugtester is available for 30 Delubux. Publisher is not for sale and can only be gifted by an Admin. Publisher usernames are green; Bugtester usernames are blue.</p><div id="roleMarketplaceGrid" class="settings-grid"></div><div id="roleMarketplaceMessage" class="theme-message"></div>
+      <div class="page-title"><p class="eyebrow">DELUXE ECONOMY</p><h1>Delubux Marketplace</h1><p>Discover seasonal bundles, earn Delubux, unlock roles and collect creator themes.</p></div>
+      <nav class="marketplace-tabs" aria-label="Marketplace categories" role="tablist">
+        <button type="button" class="marketplace-tab active" role="tab" aria-selected="true" data-marketplace-tab="bundles"><span>▧</span> Bundles</button>
+        <button type="button" class="marketplace-tab" role="tab" aria-selected="false" data-marketplace-tab="rewards"><span>✦</span> Rewards</button>
+        <button type="button" class="marketplace-tab" role="tab" aria-selected="false" data-marketplace-tab="roles"><span>♛</span> Roles</button>
+        <button type="button" class="marketplace-tab" role="tab" aria-selected="false" data-marketplace-tab="themes"><span>◈</span> Themes</button>
+      </nav>
+      <div class="marketplace-panel" data-marketplace-panel="bundles">
+        <div class="section-heading marketplace-section-heading"><div><p class="eyebrow">LIMITED COLLECTIONS</p><h2>Seasonal Bundles</h2></div></div>
+        <p class="settings-note">Limited seasonal collections with three games in every pack. Gifting seasonal bundles is 15% cheaper than buying one for yourself.</p>
+        <details class="marketplace-collapsible" id="seasonalBundlesDisclosure" open><summary><span><strong>Browse Seasonal Bundles</strong><small>Expand or collapse the seasonal collection</small></span><span class="marketplace-chevron" aria-hidden="true">⌄</span></summary><div class="marketplace-collapsible-content"><div id="seasonalMarketplaceGrid" class="seasonal-bundle-grid"><div class="loading">Loading seasonal bundles…</div></div></div></details>
+      </div>
+      <div class="marketplace-panel" data-marketplace-panel="rewards" hidden>
+        <div class="marketplace-reward-bar"><div><span class="marketplace-bar-kicker">DAILY REWARDS</span><strong>Keep earning Delubux</strong><small>Claim your daily reward and complete tasks to earn more.</small></div><div class="marketplace-bar-balance" id="marketplaceRewardBalance">Your Delubux balance</div></div>
+        <div class="section-heading marketplace-section-heading"><div><p class="eyebrow">COME BACK EVERY DAY</p><h2>Daily Rewards</h2></div></div>
+        <article class="exclusive-theme-card marketplace-daily-card"><div class="exclusive-theme-body"><div class="marketplace-daily-top"><div><h3>Daily reward · 10 Delubux</h3><p>Claim once every 24 hours.</p></div><button class="primary" id="claimDailyReward" onclick="claimDailyDelubux()">Claim 10 Delubux</button></div><div id="dailyRewardMessage" class="theme-message"></div><div class="marketplace-task-heading"><h3>Daily Tasks</h3><p>Complete activities around Deluxe to earn <strong>50 Delubux each</strong>. Tasks reset daily.</p></div><div id="dailyTasksList" class="settings-grid"><div class="loading">Loading daily tasks…</div></div><div id="dailyTasksMessage" class="theme-message" aria-live="polite"></div></div></article>
+      </div>
+      <div class="marketplace-panel" data-marketplace-panel="roles" hidden>
+        <div class="section-heading marketplace-section-heading"><div><p class="eyebrow">SHOW YOUR STATUS</p><h2>Account Roles</h2></div></div>
+        <p class="settings-note">Unlock permanent profile roles with Delubux. Publisher remains exclusive to Admin gifts.</p>
+        <div id="roleMarketplaceGrid" class="settings-grid"></div><div id="roleMarketplaceMessage" class="theme-message" aria-live="polite"></div>
+      </div>
+      <div class="marketplace-panel" data-marketplace-panel="themes" hidden>
+        <div class="section-heading marketplace-section-heading"><div><p class="eyebrow">MADE BY THE COMMUNITY</p><h2>Creator Themes</h2></div></div>
+        <p class="settings-note">Explore themes made by Deluxe creators. Preview any theme before purchasing, and keep previewing it after it is unlocked. Themes cost 6 Delubux; gifting an owned theme costs 5 Delubux.</p>
+        <div class="marketplace-search-wrap"><span aria-hidden="true">⌕</span><input id="marketplaceSearch" type="search" placeholder="Search creator themes…" autocomplete="off" aria-label="Search creator themes"></div>
+        <div id="communityThemeMarketplaceGrid" class="settings-grid"><div class="loading">Loading community themes…</div></div><div id="communityThemeMarketplaceMessage" class="theme-message" role="status"></div>
+      </div>
     </section>
+    <div id="marketplaceThemePreviewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="marketplaceThemePreviewTitle">
+      <div class="modal-backdrop" onclick="hideMarketplaceThemePreview()"></div>
+      <div class="modal-card marketplace-theme-preview-modal">
+        <button class="modal-close" type="button" onclick="hideMarketplaceThemePreview()" aria-label="Close preview">×</button>
+        <p class="eyebrow">THEME PREVIEW</p><h2 id="marketplaceThemePreviewTitle">Creator theme</h2>
+        <div id="marketplaceThemePreviewCanvas" class="marketplace-theme-preview-canvas">
+          <div class="marketplace-preview-top"><strong>SECRET UNBLOCKED</strong><span>GAMES　 COMMUNITY　 PROFILE</span></div>
+          <div class="marketplace-preview-hero"><span class="marketplace-preview-chip">DELUXE THEME</span><h3 id="marketplaceThemePreviewHeading">Your theme, your style</h3><p>Preview how this creator theme looks across Deluxe.</p><button type="button" id="marketplacePreviewSampleButton">Explore theme</button></div>
+          <div class="marketplace-preview-cards"><span>GAME LIBRARY</span><span>YOUR COLLECTION</span><span>COMMUNITY</span></div>
+        </div>
+        <div id="marketplaceThemePreviewStatus" class="theme-message" aria-live="polite"></div>
+        <div class="theme-actions"><button class="secondary" type="button" onclick="hideMarketplaceThemePreview()">Close preview</button></div>
+      </div>
+    </div>
     <section id="settingsPage" class="page">
       <div class="page-title">
         <p class="eyebrow">PERSONALISATION</p><h1>Settings</h1>
@@ -994,7 +1056,9 @@ function loadFromDeluxe(onLoaded) {
             <label>Pack name<input id="seasonalPackName" maxlength="80" required placeholder="e.g. Halloween Collection"></label>
             <label>Pack price (Delubux)<input id="seasonalPackPrice" type="number" min="0" step="1" required placeholder="500"></label>
             <label>Pack rarity<select id="seasonalPackRarity" required><option value="halloween">🎃 Halloween</option><option value="winter">❄️ Winter</option><option value="spring">🌸 Spring</option><option value="festive">🎅 Festive</option><option value="easter">🥚 Easter</option></select></label>
-            <div></div>
+            <label>Limited-time sale price (optional)<input id="seasonalPackSalePrice" type="number" min="0" step="1" placeholder="Leave blank for no sale"></label>
+            <label>Sale starts (optional)<input id="seasonalPackSaleStart" type="datetime-local"></label>
+            <label>Sale ends (optional)<input id="seasonalPackSaleEnd" type="datetime-local"></label>
             <p class="seasonal-full"><strong>Custom Delubux-exclusive games</strong> — these are separate listings and do not need to exist in the main Games catalogue.</p>
             <label>Game 1 name<input id="seasonalGame1Title" maxlength="80" required placeholder="Exclusive game name"></label>
             <label>Game 1 link<input id="seasonalGame1Link" type="url" required placeholder="https://…"></label>
@@ -2193,21 +2257,25 @@ function loadFromDeluxe(onLoaded) {
     else setTimeout(()=>awardDailyTask("open_listen"),800);
   };
   function updateDelubuxBalance(){const el=$("delubuxBalance");if(el)el.textContent="🪙 "+delubuxBalance+" Delubux";}
-  function roleLabel(role){return role==="admin"?"Admin":role==="publisher"?"Publisher":role==="bugtester"?"Bugtester":"Deluxe user";}
+  function roleLabel(role){return role==="admin"?"Admin":role==="publisher"?"Publisher":role==="bugtester"?"Bugtester":role==="spender"?"Spender":role==="big_spender"?"Big Spender":"Deluxe user";}
   function bestRoleFor(roles=[],baseRole="user"){if(baseRole==="admin"||roles.includes("admin"))return "admin";if(roles.includes("publisher"))return "publisher";if(roles.includes("bugtester"))return "bugtester";return baseRole==="moderator"?"moderator":"user";}
   function roleClass(role){return role==="admin"?"role-admin":role==="publisher"?"role-publisher":role==="bugtester"?"role-bugtester":"";}
-  function roleTicksMarkup(roles=[],baseRole="user"){const all=[...(baseRole==="admin"?["admin"]:[]),...(roles||[])];return [...new Set(all)].map(r=>{const color=r==="admin"?"#ff4d5f":r==="publisher"?"#4ade80":"#60a5fa";const label=roleLabel(r);return '<span class="role-tick" title="'+label+'" aria-label="'+label+'" style="color:'+color+'">✓</span>';}).join("");}
+  function roleTicksMarkup(roles=[],baseRole="user"){const all=[...(baseRole==="admin"?["admin"]:[]),...(roles||[])];const colors={admin:"#ff4d5f",publisher:"#4ade80",bugtester:"#60a5fa",spender:"#f5c542",big_spender:"#fb923c"};return [...new Set(all)].map(r=>{const color=colors[r]||"#60a5fa";const label=roleLabel(r);return '<span class="role-tick" title="'+label+'" aria-label="'+label+'" style="color:'+color+'">✓</span>';}).join("");}
   async function loadRoleMarketplace(){
     const grid=$("roleMarketplaceGrid");if(!grid)return;
-    const roles=[{id:"bugtester",name:"Bugtester",cost:30,color:"#60a5fa",description:"Blue username when this is your highest role; adds a blue tick and unlocks unpublished game testing."}];
+    const roles=[
+      {id:"spender",name:"Spender",cost:300,color:"#f5c542",description:"A golden role badge that shows you've supported the Deluxe economy."},
+      {id:"big_spender",name:"Big Spender",cost:1000,color:"#fb923c",description:"An upgraded orange-gold role badge for the biggest Delubux collectors."}
+    ];
     grid.innerHTML="";
-    for(const role of roles){const owned=currentRoles.includes(role.id),blocked=currentRole==="admin";
+    for(const role of roles){
+      const owned=currentRoles.includes(role.id),blocked=currentRole==="admin";
       const card=document.createElement("article");card.className="exclusive-theme-card";
       const body=document.createElement("div");body.className="exclusive-theme-body";
       const status=document.createElement("div");status.className="theme-status"+(owned?" unlocked":"");status.textContent=owned?"✓ Owned":blocked?"Admin account":"Available";
       const title=document.createElement("h3");title.textContent=role.name;title.style.color=role.color;
       const desc=document.createElement("p");desc.textContent=role.description;
-      const buy=document.createElement("button");buy.className=owned?"secondary":"primary";buy.textContent=owned?"Owned":"Buy · "+role.cost+" 🪙";buy.disabled=owned||blocked||!currentUser;buy.onclick=()=>buyDelubuxRole(role.id);
+      const buy=document.createElement("button");buy.className=owned?"secondary":"primary";buy.textContent=owned?"Owned":"Buy · "+role.cost.toLocaleString()+" 🪙";buy.disabled=owned||blocked||!currentUser;buy.onclick=()=>buyDelubuxRole(role.id);
       body.append(status,title,desc,buy);card.append(body);grid.append(card);
     }
   }
@@ -2228,13 +2296,26 @@ function loadFromDeluxe(onLoaded) {
     festive:{label:"Festive",emoji:"🎅",rarity:"Santa Rarity"},
     easter:{label:"Easter",emoji:"🥚",rarity:"Easter Egg Rarity"}
   };
+  function seasonalOfferIsActive(bundle){
+    if(bundle.sale_price===null||bundle.sale_price===undefined||bundle.sale_price==="")return false;
+    const now=Date.now(),start=bundle.sale_starts_at?new Date(bundle.sale_starts_at).getTime():-Infinity,end=bundle.sale_ends_at?new Date(bundle.sale_ends_at).getTime():Infinity;
+    return Number.isFinite(Number(bundle.sale_price))&&start<=now&&end>now;
+  }
+  function localDateTimeValue(value){
+    if(!value)return "";
+    const date=new Date(value);if(Number.isNaN(date.getTime()))return "";
+    return new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);
+  }
   function seasonalBundleMarkup(bundle, owned=false, showAdmin=false){
     const season=SEASONAL_META[bundle.pack_rarity]||SEASONAL_META.halloween;
     const renders=[bundle.game_1_purchase_render,bundle.game_2_purchase_render,bundle.game_3_purchase_render];
     const imgs=renders.map((url,i)=>url&&validGameUrl(url)?'<img class="seasonal-bundle-render" src="'+escapeHtml(url)+'" alt="Game '+(i+1)+' purchase render">':'<div class="seasonal-bundle-placeholder">'+season.emoji+'</div>').join("");
     const games=[1,2,3].map(n=>({title:bundle["game_"+n+"_title"],link:bundle["game_"+n+"_link"],icon:bundle["game_"+n+"_icon"],thumbnail:bundle["game_"+n+"_thumbnail"]}));
     const gameTiles=games.map((g)=>'<div class="seasonal-exclusive-game">'+(g.thumbnail?'<img class="seasonal-exclusive-thumb" src="'+escapeHtml(g.thumbnail)+'" alt="">':'')+'<div class="seasonal-exclusive-meta">'+(g.icon?'<img class="seasonal-exclusive-icon" src="'+escapeHtml(g.icon)+'" alt="">':'')+'<strong>'+escapeHtml(g.title||"Exclusive game")+'</strong></div>'+(owned?'<span class="seasonal-locked">✓ Purchased · Play from Games</span>':(showAdmin?'<span class="seasonal-locked">Admin listing</span>':'<span class="seasonal-locked">🔒 Bundle exclusive</span>'))+'</div>').join("");
-    return '<article class="seasonal-bundle-card" data-season="'+escapeHtml(bundle.pack_rarity)+'"><div class="seasonal-bundle-head"><span>'+season.emoji+' '+season.label.toUpperCase()+'</span><span>'+season.emoji+'</span></div><div class="seasonal-bundle-triangle">'+imgs+'</div><div class="seasonal-bundle-body"><div class="seasonal-bundle-rarity">'+season.rarity+'</div><h3>'+escapeHtml(bundle.pack_name)+'</h3><div class="seasonal-exclusive-games">'+gameTiles+'</div><div class="seasonal-bundle-actions">'+(showAdmin?'<button class="danger-button" onclick="deleteSeasonalBundle(\''+bundle.id+'\')">Delete bundle</button>':(owned?'<button class="secondary" disabled>Bundle owned</button>':'<button class="primary" onclick="purchaseSeasonalBundle(\''+bundle.id+'\')">Purchase · '+Number(bundle.pack_price).toLocaleString()+' 🪙</button>')+'<button class="secondary" onclick="giftSeasonalBundle(\''+bundle.id+'\')">🎁 Gift · '+Math.floor(Number(bundle.pack_price)*.85).toLocaleString()+' 🪙</button>')+'</div></div></article>';
+    const saleActive=seasonalOfferIsActive(bundle),basePrice=Number(bundle.pack_price||0),price=saleActive?Number(bundle.sale_price):basePrice;
+    const priceMarkup=saleActive?'<div class="seasonal-price"><del>'+basePrice.toLocaleString()+' 🪙</del><strong>'+price.toLocaleString()+' 🪙</strong><span class="seasonal-sale-pill">LIMITED TIME</span></div>':'<div class="seasonal-price"><strong>'+basePrice.toLocaleString()+' 🪙</strong></div>';
+    const offerEditor=showAdmin?'<div class="seasonal-admin-offer"><label>Sale price<input type="number" min="0" step="1" id="seasonalOfferPrice-'+bundle.id+'" value="'+(bundle.sale_price===null||bundle.sale_price===undefined?"":Number(bundle.sale_price))+'" placeholder="No sale"></label><label>Starts<input type="datetime-local" id="seasonalOfferStart-'+bundle.id+'" value="'+localDateTimeValue(bundle.sale_starts_at)+'"></label><label>Ends<input type="datetime-local" id="seasonalOfferEnd-'+bundle.id+'" value="'+localDateTimeValue(bundle.sale_ends_at)+'"></label><button class="secondary" type="button" onclick="saveSeasonalBundleOffer(\''+bundle.id+'\')">Save limited-time offer</button></div>':'';
+    return '<article class="seasonal-bundle-card" data-season="'+escapeHtml(bundle.pack_rarity)+'"><div class="seasonal-bundle-head"><span>'+season.emoji+' '+season.label.toUpperCase()+'</span><span>'+season.emoji+'</span></div><div class="seasonal-bundle-triangle">'+imgs+'</div><div class="seasonal-bundle-body"><div class="seasonal-bundle-rarity">'+season.rarity+'</div><h3>'+escapeHtml(bundle.pack_name)+'</h3>'+priceMarkup+'<div class="seasonal-exclusive-games">'+gameTiles+'</div>'+offerEditor+'<div class="seasonal-bundle-actions">'+(showAdmin?'<button class="danger-button" onclick="deleteSeasonalBundle(\''+bundle.id+'\')">Delete bundle</button>':(owned?'<button class="secondary" disabled>Bundle owned</button>':'<button class="primary" onclick="purchaseSeasonalBundle(\''+bundle.id+'\')">Purchase · '+price.toLocaleString()+' 🪙</button>')+'<button class="secondary" onclick="giftSeasonalBundle(\''+bundle.id+'\')">🎁 Gift · '+Math.floor(price*.85).toLocaleString()+' 🪙</button>')+'</div></div></article>';
   }
   async function fetchSeasonalBundles(){
     const {data,error}=await sb.from("seasonal_bundles").select("*").eq("is_published",true).order("created_at",{ascending:false});
@@ -2269,13 +2350,37 @@ function loadFromDeluxe(onLoaded) {
     if(error){if(status)status.textContent=error.message;return;}
     const grid=$("adminSeasonalBundles");if(grid)grid.innerHTML=(bundles||[]).map(b=>seasonalBundleMarkup(b,false,true)).join("")||'<div class="empty-state">No seasonal bundles created yet.</div>';
   }
+  async function saveSeasonalBundleOffer(id){
+    if(currentRole!=="admin")return alert("Admin access required.");
+    const priceInput=$("seasonalOfferPrice-"+id),startInput=$("seasonalOfferStart-"+id),endInput=$("seasonalOfferEnd-"+id);
+    const raw=priceInput?.value.trim()||"",sale_price=raw===""?null:Number(raw);
+    const sale_starts_at=startInput?.value?new Date(startInput.value).toISOString():null;
+    const sale_ends_at=endInput?.value?new Date(endInput.value).toISOString():null;
+    if(sale_price!==null&&(!Number.isSafeInteger(sale_price)||sale_price<0))return alert("Enter a valid whole-number sale price.");
+    if(sale_price!==null){
+      const {data:bundle,error:readError}=await sb.from("seasonal_bundles").select("pack_price").eq("id",id).single();
+      if(readError)return alert(readError.message);
+      if(sale_price>=Number(bundle.pack_price))return alert("Sale price must be lower than the normal price.");
+    }
+    if(sale_price===null&&(sale_starts_at||sale_ends_at))return alert("Add a sale price when setting sale dates.");
+    if(sale_starts_at&&sale_ends_at&&new Date(sale_ends_at)<=new Date(sale_starts_at))return alert("Sale end must be after the start.");
+    const {error}=await sb.from("seasonal_bundles").update({sale_price,sale_starts_at,sale_ends_at,updated_at:new Date().toISOString()}).eq("id",id);
+    if(error)return alert("Could not save offer: "+error.message);
+    await loadAdminSeasonalBundles();await loadSeasonalMarketplace();
+    if(typeof toast==="function")toast("Offer updated","The bundle's limited-time offer has been saved.");
+  }
   function setSeasonalAdminStatus(message,isError=false){const el=$("seasonalBundleAdminStatus");if(el){el.textContent=message;el.style.color=isError?"#ff7b7b":"var(--muted)";}}
   function resetSeasonalBundleForm(){const form=$("seasonalBundleForm");if(form)form.reset();setSeasonalAdminStatus("");}
   async function saveSeasonalBundle(event){
     event.preventDefault();if(!currentUser||currentRole!=="admin")return setSeasonalAdminStatus("Admin access required.",true);
     const pack_name=$("seasonalPackName").value.trim(),pack_price=Number($("seasonalPackPrice").value),pack_rarity=$("seasonalPackRarity").value;
     if(!pack_name||!Number.isSafeInteger(pack_price)||pack_price<0)return setSeasonalAdminStatus("Enter a valid pack name and whole-number price.",true);
-    const row={pack_name,pack_price,pack_rarity,created_by:currentUser.id,is_published:true};
+    const saleRaw=$("seasonalPackSalePrice")?.value.trim()||"",sale_price=saleRaw===""?null:Number(saleRaw),saleStartRaw=$("seasonalPackSaleStart")?.value||"",saleEndRaw=$("seasonalPackSaleEnd")?.value||"";
+    if(sale_price!==null&&(!Number.isSafeInteger(sale_price)||sale_price<0||sale_price>=pack_price))return setSeasonalAdminStatus("Sale price must be a whole number below the normal bundle price.",true);
+    const sale_starts_at=saleStartRaw?new Date(saleStartRaw).toISOString():null,sale_ends_at=saleEndRaw?new Date(saleEndRaw).toISOString():null;
+    if(sale_starts_at&&sale_ends_at&&new Date(sale_ends_at)<=new Date(sale_starts_at))return setSeasonalAdminStatus("Sale end must be after the start.",true);
+    if(sale_price===null&&(sale_starts_at||sale_ends_at))return setSeasonalAdminStatus("Add a sale price when setting sale dates.",true);
+    const row={pack_name,pack_price,pack_rarity,sale_price,sale_starts_at,sale_ends_at,created_by:currentUser.id,is_published:true};
     for(let n=1;n<=3;n++){
       const title=$("seasonalGame"+n+"Title").value.trim(),link=$("seasonalGame"+n+"Link").value.trim();
       if(!title||!link||!validGameUrl(link))return setSeasonalAdminStatus("Each custom game needs a name and a valid HTTP or HTTPS game link.",true);
@@ -2313,6 +2418,7 @@ function loadFromDeluxe(onLoaded) {
 
   async function loadCommunityThemeMarketplace(){
     const grid=$("communityThemeMarketplaceGrid");if(!grid)return;
+    window.marketplaceThemeCache=window.marketplaceThemeCache||{};
     if(!sb){grid.innerHTML='<div class="empty-state">Marketplace unavailable.</div>';return;}
     grid.innerHTML='<div class="loading">Loading community themes…</div>';
     try{
@@ -2324,12 +2430,15 @@ function loadFromDeluxe(onLoaded) {
       const creatorIds=[...new Set(rows.map(t=>t.creator_id).filter(Boolean))];
       let creatorNames={};
       if(creatorIds.length){const {data:profiles,error:profileError}=await sb.from("profiles").select("id,username").in("id",creatorIds);if(profileError)throw profileError;creatorNames=Object.fromEntries((profiles||[]).map(p=>[p.id,p.username||"Deluxe creator"]));}
+      window.marketplaceThemeCache={};
       grid.innerHTML=rows.map(theme=>{
+        window.marketplaceThemeCache[theme.game_id]=theme;
         const isOwned=owned.has(theme.game_id),isCreator=currentUser?.id===theme.creator_id;
         const preview=theme.background_image_url&&validGameUrl(theme.background_image_url)?'<div class="exclusive-theme-preview" style="background-image:linear-gradient(180deg,transparent,rgba(0,0,0,.35)),url(\''+escapeHtml(theme.background_image_url)+'\');background-size:cover;background-position:center"></div>':'<div class="exclusive-theme-preview" style="background:'+escapeHtml(theme.background_color||"#171923")+';color:'+escapeHtml(theme.text_color||"#fff")+';display:grid;place-items:center;font-size:32px">✦</div>';
         const action=isOwned?'<button class="secondary" disabled>'+(isCreator?'Your theme':'Owned')+'</button>':'<button class="primary" onclick="buyUserTheme(\''+theme.game_id+'\',this)">Buy · 6 🪙</button>';
+        const previewAction='<button class="secondary" type="button" onclick="previewMarketplaceTheme(\''+theme.game_id+'\')">Preview</button>';
         const gift=isOwned&&!isCreator?'<button class="secondary" onclick="giftUserTheme(\''+theme.game_id+'\')">Gift · 5 🪙</button>':'';
-        return '<article class="exclusive-theme-card">'+preview+'<div class="exclusive-theme-body"><div class="theme-status'+(isOwned?' unlocked':'')+'">'+(isOwned?'✓ Owned':'Community theme')+'</div><h3>'+escapeHtml(theme.theme_name||"Untitled theme")+'</h3><p>'+escapeHtml(theme.games?.title||"Deluxe game")+' · by '+escapeHtml(creatorNames[theme.creator_id]||"Deluxe creator")+'</p><div class="theme-actions">'+action+gift+'</div></div></article>';
+        return '<article class="exclusive-theme-card" data-marketplace-theme-owned="'+(isOwned?'true':'false')+'">'+preview+'<div class="exclusive-theme-body"><div class="theme-status'+(isOwned?' unlocked':'')+'">'+(isOwned?'✓ Owned':'Community theme')+'</div><h3>'+escapeHtml(theme.theme_name||"Untitled theme")+'</h3><p>'+escapeHtml(theme.games?.title||"Deluxe game")+' · by '+escapeHtml(creatorNames[theme.creator_id]||"Deluxe creator")+'</p><div class="theme-actions">'+previewAction+action+gift+'</div></div></article>';
       }).join("")||'<div class="empty-state">No creator themes are available yet.</div>';
     }catch(error){grid.innerHTML='<div class="empty-state">Could not load community themes: '+escapeHtml(error.message||"Unknown error")+'</div>';}
   }
@@ -2351,6 +2460,7 @@ function loadFromDeluxe(onLoaded) {
       delubuxBalance=Number(data.balance);
       updateDelubuxBalance();
       awardDailyTask("unlock_theme");
+      await loadCommunityThemeMarketplace();
       if(activeViewedProfileId)await viewProfile(activeViewedProfileId);
       if(typeof toast==="function")toast("Theme purchased","The theme is now in your collection.");
       else alert("Theme purchased!");
@@ -5253,7 +5363,7 @@ window.openGameDetails=function(id){
 <script id="marketplaceRevamp">
 (() => {
  const $=id=>document.getElementById(id), search=$("marketplaceSearch");
- const grids=["seasonalMarketplaceGrid","communityThemeMarketplaceGrid"];
+ const grids=["communityThemeMarketplaceGrid"];
  function filter(){
   const q=(search?.value||"").trim().toLocaleLowerCase();
   grids.forEach(id=>{
@@ -5265,11 +5375,10 @@ window.openGameDetails=function(id){
     const match=!q||card.textContent.toLocaleLowerCase().includes(q);
     card.hidden=!match;if(match)count++;
    });
-   if(q&&count===0){const empty=document.createElement("div");empty.className="marketplace-no-results";empty.textContent="No matching items found.";grid.appendChild(empty);}
+   if(q&&count===0){const empty=document.createElement("div");empty.className="marketplace-no-results";empty.textContent="No matching themes found.";grid.appendChild(empty);}
   });
  }
  search?.addEventListener("input",filter);
- // Re-apply an active search when asynchronously loaded bundle/theme cards arrive.
  grids.forEach(id=>{
   const grid=$(id);if(!grid)return;
   new MutationObserver(records=>{
@@ -5279,6 +5388,31 @@ window.openGameDetails=function(id){
    if(hasNewCards&&search?.value)filter();
   }).observe(grid,{childList:true});
  });
+ document.querySelectorAll("[data-marketplace-tab]").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+   const selected=tab.dataset.marketplaceTab;
+   document.querySelectorAll("[data-marketplace-tab]").forEach(item=>{
+    const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));
+   });
+   document.querySelectorAll("[data-marketplace-panel]").forEach(panel=>{panel.hidden=panel.dataset.marketplacePanel!==selected;});
+   if(selected==="themes"&&search?.value)filter();
+  });
+ });
+ window.setMarketplaceTab=(tabName)=>{const tab=document.querySelector('[data-marketplace-tab="'+tabName+'"]');if(tab)tab.click();};
+ window.previewMarketplaceTheme=(gameId)=>{
+  const theme=window.marketplaceThemeCache?.[gameId],modal=$("marketplaceThemePreviewModal"),canvas=$("marketplaceThemePreviewCanvas");
+  if(!theme||!modal||!canvas)return;
+  const bg=theme.background_color||"#171923",fg=theme.text_color||"#ffffff",accent=theme.accent_color||"#35d07f";
+  canvas.style.backgroundColor=bg;canvas.style.color=fg;canvas.style.setProperty("--preview-accent",accent);
+  canvas.style.backgroundImage=theme.background_image_url&&/^https?:\/\//i.test(theme.background_image_url)?'linear-gradient(rgba(5,8,12,.3),rgba(5,8,12,.42)),url("'+theme.background_image_url.replace(/["\\]/g,"")+'")':"none";
+  const title=theme.theme_name||"Creator theme";
+  $("marketplaceThemePreviewTitle").textContent=title;$("marketplaceThemePreviewHeading").textContent=title;
+  $("marketplacePreviewSampleButton").style.background=accent;
+  const card=document.querySelector('[data-marketplace-theme-owned="'+gameId+'"]');
+  $("marketplaceThemePreviewStatus").textContent="Live preview · "+(card?.dataset.marketplaceThemeOwned==="true"?"Unlocked in your collection":"Preview only — purchasing unlocks this theme");
+  modal.classList.remove("hidden");
+ };
+ window.hideMarketplaceThemePreview=()=>{$("marketplaceThemePreviewModal")?.classList.add("hidden");};
  const balance=$("delubuxBalance"),target=$("marketplaceRewardBalance");
  if(balance&&target){const sync=()=>target.textContent=balance.textContent.trim();sync();new MutationObserver(sync).observe(balance,{childList:true,subtree:true,characterData:true});}
 })();
