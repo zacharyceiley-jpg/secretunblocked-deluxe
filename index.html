@@ -568,6 +568,12 @@ body{
 .directory-add-friend:disabled{opacity:.55;cursor:wait}
 @media(max-width:620px){#usersPage .user-grid{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:10px}.directory-user-card{min-height:205px}.directory-user-banner{height:88px;flex-basis:88px}.directory-user-main{padding:0 12px 13px}}
 </style>
+<style id="marketplace-2-glass-overrides">
+#marketplacePage .seasonal-bundle-card{position:relative;isolation:isolate;backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);background:linear-gradient(145deg,color-mix(in srgb,var(--season-accent) 17%,rgba(255,255,255,.075)),rgba(19,24,30,.84) 62%,rgba(255,255,255,.035));border:1px solid color-mix(in srgb,var(--season-accent) 42%,rgba(255,255,255,.16));box-shadow:inset 0 1px rgba(255,255,255,.19),inset 0 -1px rgba(255,255,255,.035),0 18px 42px rgba(0,0,0,.22);transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+#marketplacePage .seasonal-bundle-card::after{content:"";position:absolute;inset:0 0 auto;height:42%;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 55%);pointer-events:none;z-index:-1}
+#marketplacePage .seasonal-bundle-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--season-accent) 72%,white);box-shadow:inset 0 1px rgba(255,255,255,.23),0 24px 52px rgba(0,0,0,.28)}
+body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradient(145deg,color-mix(in srgb,var(--season-accent) 12%,rgba(255,255,255,.95)),rgba(255,255,255,.88));box-shadow:inset 0 1px white,0 14px 34px rgba(30,40,60,.09)}
+</style>
 </head>
 <body>
   <header class="topbar deluxe-topbar">
@@ -2264,6 +2270,7 @@ function loadFromDeluxe(onLoaded) {
   async function loadRoleMarketplace(){
     const grid=$("roleMarketplaceGrid");if(!grid)return;
     const roles=[
+      {id:"bugtester",name:"Bugtester",cost:30,color:"#60a5fa",description:"A blue role badge that unlocks unpublished game testing."},
       {id:"spender",name:"Spender",cost:300,color:"#f5c542",description:"A golden role badge that shows you've supported the Deluxe economy."},
       {id:"big_spender",name:"Big Spender",cost:1000,color:"#fb923c",description:"An upgraded orange-gold role badge for the biggest Delubux collectors."}
     ];
