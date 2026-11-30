@@ -3332,20 +3332,22 @@ function loadFromDeluxe(onLoaded) {
 
   function gameOfTheDayBannerUrl(game){
     if(!game)return "";
-    return [game.game_of_day_banner_url,game.title_image_url,game.thumbnail_url,game.icon_url]
-      .find(url=>validGameUrl(url)) || "";
+    const url=String(game.game_of_day_banner_url||"").trim();
+    return validGameUrl(url)?url:"";
   }
   function renderGameOfTheDayAdmin(){
     if(currentRole!=="admin")return;
-    const games=adminAllGames.filter(game=>game.status==="published");
-    const options='<option value="">Select a published game</option>'+games.map(game=>{
-      const hasBanner=!!gameOfTheDayBannerUrl(game);
-      return '<option value="'+escapeHtml(game.id)+'" '+(!hasBanner?'disabled':'')+'>'+escapeHtml(game.title||"Untitled Game")+(hasBanner?"":" — no usable image")+'</option>';
-    }).join("");
+    // Only published games with their dedicated Game of the Day banner are selectable.
+    const games=adminAllGames.filter(game=>game.status==="published"&&gameOfTheDayBannerUrl(game));
+    const options='<option value="">Select a published game with a Game of the Day banner</option>'+games.map(game=>
+      '<option value="'+escapeHtml(game.id)+'">'+escapeHtml(game.title||"Untitled Game")+'</option>'
+    ).join("");
     for(let slot=1;slot<=3;slot++){
       const select=$("gameOfDaySelect"+slot);
       if(select)select.innerHTML=options;
     }
+    const status=$("gameOfDayAdminStatus");
+    if(!games.length&&status)status.textContent="No published games have a Game of the Day banner configured. Add one in Game Edit first.";
   }
 
   async function loadGameOfTheDayAdmin(){
@@ -3376,7 +3378,7 @@ function loadFromDeluxe(onLoaded) {
     if(new Set(ids).size!==3){if(status)status.textContent="Choose three different games.";return;}
     const selected=ids.map(id=>adminAllGames.find(game=>game.id===id));
     if(selected.some(game=>!game||game.status!=="published"||!gameOfTheDayBannerUrl(game))){
-      if(status)status.textContent="Each selected game must be published and have a valid banner image.";
+      if(status)status.textContent="Each selected game must be published and have its own valid Game of the Day banner configured in Game Edit.";
       return;
     }
     if(button){button.disabled=true;button.textContent="Publishing…";}
