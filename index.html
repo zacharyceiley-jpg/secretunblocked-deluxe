@@ -3286,7 +3286,10 @@ function loadFromDeluxe(onLoaded) {
     showPage("gameDetail");
   }
 
+  let gameOfTheDayExpiryTimer=null;
   async function loadGameOfTheDay(){
+    clearTimeout(gameOfTheDayExpiryTimer);
+    gameOfTheDayExpiryTimer=null;
     const section=$("gameOfTheDaySection"),grid=$("gameOfTheDayGrid");
     if(!section||!grid||!sb)return;
     section.style.display="none";
@@ -3301,6 +3304,13 @@ function loadFromDeluxe(onLoaded) {
       game:allPublishedGames.find(game=>game.id===row.game_id)
     })).filter(row=>row.game&&row.game.status==="published"&&validGameUrl(row.game.game_of_day_banner_url));
     if(!featured.length)return;
+    const expiryAt=Math.min(...featured.map(row=>new Date(row.expires_at).getTime()).filter(Number.isFinite));
+    if(Number.isFinite(expiryAt)){
+      gameOfTheDayExpiryTimer=setTimeout(()=>{
+        section.style.display="none";
+        grid.replaceChildren();
+      },Math.max(0,expiryAt-Date.now()));
+    }
     featured.forEach(row=>{
       const card=document.createElement("button");
       card.type="button";
