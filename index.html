@@ -75,6 +75,14 @@ main{max-width:1200px;margin:auto;padding:50px 28px 90px}
     #gameGrid .game-card-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
     #gameGrid .game-card-actions button,#gameGrid .game-card-actions a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
     .game-discovery-section{margin-top:30px}
+    #gameOfTheDaySection{margin:0 0 30px}
+    .game-of-day-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .game-of-day-card{position:relative;display:flex;align-items:flex-end;min-height:230px;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:20px;text-align:left;color:#fff;background:#171a22 center/cover no-repeat;isolation:isolate;box-shadow:0 14px 36px rgba(0,0,0,.2);transition:transform .18s ease,border-color .18s ease}
+    .game-of-day-card:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(5,7,12,.04) 8%,rgba(5,7,12,.25) 40%,rgba(5,7,12,.9) 100%)}
+    .game-of-day-card:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.4)}
+    .game-of-day-card strong{font-size:clamp(23px,2.5vw,34px);line-height:1.05;font-weight:850;letter-spacing:-.04em;text-shadow:0 2px 18px rgba(0,0,0,.5)}
+    .game-of-day-card span{display:block;margin-bottom:7px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+    @media(max-width:760px){.game-of-day-grid{grid-template-columns:1fr}.game-of-day-card{min-height:190px}}
     .game-discovery-section .section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:13px}
     .game-discovery-section .section-heading h2{margin:0}
     .game-discovery-grid{display:grid;grid-auto-flow:column;grid-template-rows:minmax(0,1fr);grid-auto-columns:minmax(145px,175px);gap:13px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 14px;scroll-snap-type:x proximity;align-items:stretch}
@@ -819,6 +827,7 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
         </select>
         <button class="secondary" type="button" onclick="saveDeluxePreferredGenres()">Save genres</button>
       </div>
+      <section id="gameOfTheDaySection" class="game-discovery-section" style="display:none"><div class="section-heading"><div><p class="eyebrow">DAILY FEATURE</p><h2>Game of the Day</h2></div></div><div id="gameOfTheDayGrid" class="game-of-day-grid"></div></section>
       <section id="gameCollectionsSection" class="game-discovery-section" style="display:none"><div class="section-heading"><div><p class="eyebrow">CURATED BY CREATORS</p><h2>Collections</h2></div><button class="secondary" id="createGameCollectionButton" type="button">＋ Create collection</button></div><div id="gameCollectionsRow" class="game-collections-row"></div></section>
       <div id="publicGamesSection">
         <div class="section-heading"><div><p class="eyebrow">LIBRARY</p><h2>Published Games</h2></div></div>
@@ -859,6 +868,9 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
           <label class="small-note" for="gameTitleImage">Title image URL (optional)</label>
           <input id="gameTitleImage" type="url" maxlength="2000" placeholder="https://example.com/game-title.png">
           <p class="game-genre-editor-note">Shown on the game details page instead of the text title. It will not appear on game cards or hover previews.</p>
+          <label class="small-note" for="gameOfDayBanner">Game of the Day banner image URL (optional)</label>
+          <input id="gameOfDayBanner" type="url" maxlength="2000" placeholder="https://example.com/game-of-the-day-banner.jpg">
+          <p class="game-genre-editor-note">Wide landscape image used behind this game's title when an admin features it as Game of the Day.</p>
           <label class="small-note" for="gameDescription">Description</label>
           <textarea id="gameDescription" rows="3" maxlength="600" placeholder="What is your game about?"></textarea>
           <label class="small-note" for="gameGenres">Genres</label>
@@ -1049,6 +1061,17 @@ function loadFromDeluxe(onLoaded) {
 <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">ACCOUNT INSIGHTS</p><h2>User information</h2></div></div>
 <div class="admin-user-info-search"><form id="adminUserInfoForm"><label for="adminUserInfoQuery">Search users<input id="adminUserInfoQuery" type="search" minlength="2" maxlength="80" autocomplete="off" placeholder="Enter a username…"></label><button class="primary" type="submit">Search users</button></form><p class="small-note">Search results show account email, last recorded activity, total tracked playtime and the top 3 games. Visible to Admins only.</p></div>
 <div id="adminUserInfoResults" class="admin-user-info-results"><div class="admin-report-empty">Search for a user to view their account information.</div></div>
+
+        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">DAILY FEATURE</p><h2>Game of the Day</h2></div></div>
+        <div class="game-uploader">
+          <p class="settings-note">Choose three published games with a banner image configured in Game Edit. Publishing starts a fresh 24-hour feature window for all three games.</p>
+          <div class="game-form">
+            <label>Featured game 1<select id="gameOfDaySelect1"><option value="">Loading games…</option></select></label>
+            <label>Featured game 2<select id="gameOfDaySelect2"><option value="">Loading games…</option></select></label>
+            <label>Featured game 3<select id="gameOfDaySelect3"><option value="">Loading games…</option></select></label>
+            <div class="seasonal-full"><button class="primary" type="button" id="publishGameOfDayButton" onclick="publishGameOfDay()">Publish for 24 hours</button><span id="gameOfDayAdminStatus" class="auth-message" role="status"></span></div>
+          </div>
+        </div>
 
         <div class="section-heading" style="margin-top:30px">
           <div><p class="eyebrow">GAMES</p><h2>All games</h2></div>
@@ -3267,7 +3290,7 @@ function loadFromDeluxe(onLoaded) {
     if (!sb) return;
     $("gameGrid").innerHTML = '<div class="loading">Loading games…</div>';
 
-    let publicQuery = sb.from("games").select("id,title,title_image_url,description,thumbnail_url,thumbnail_images,icon_url,discord_url,fandom_url,promo_videos,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,total_playtime,profiles(username)");
+    let publicQuery = sb.from("games").select("id,title,title_image_url,game_of_day_banner_url,description,thumbnail_url,thumbnail_images,icon_url,discord_url,fandom_url,promo_videos,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,total_playtime,profiles(username)");
     if(currentRole!=="bugtester" && currentRole!=="admin")publicQuery=publicQuery.eq("status","published");
     const publicResult = await publicQuery.order("created_at",{ascending:false});
 
@@ -3278,6 +3301,7 @@ function loadFromDeluxe(onLoaded) {
     }
 
     allPublishedGames = publicResult.data || [];
+    await loadGameOfTheDay();
     await loadGameCollections();
     await loadPurchasedSeasonalGames();
     restoreDeluxePreferredGenres();
@@ -3414,6 +3438,7 @@ function loadFromDeluxe(onLoaded) {
     const title=$("gameTitle").value.trim();
     const description=$("gameDescription").value.trim();
     const title_image_url=$("gameTitleImage").value.trim();
+    const game_of_day_banner_url=$("gameOfDayBanner").value.trim();
     const age_recommendation=$("gameAgeRecommendation").value;
     const thumbnailResult=readGameThumbnails();
     const thumbnail_images=thumbnailResult.images;
@@ -3432,11 +3457,12 @@ function loadFromDeluxe(onLoaded) {
     if(!validGameUrl(game_url)) return setGameFormMessage("Enter a valid HTTP or HTTPS game URL.",true);
     if(icon_url && !validGameUrl(icon_url)) return setGameFormMessage("The icon URL must be HTTP or HTTPS.",true);
     if(title_image_url && !validGameUrl(title_image_url)) return setGameFormMessage("The title image URL must be HTTP or HTTPS.",true);
+    if(game_of_day_banner_url && !validGameUrl(game_of_day_banner_url)) return setGameFormMessage("The Game of the Day banner URL must be HTTP or HTTPS.",true);
     $("submitGameButton").disabled=true;
     setGameFormMessage("Submitting game…");
-    let hostedTitle=title_image_url,hostedThumbs=thumbnail_images,hostedIcon=icon_url;
-    try { hostedTitle=await hostDeluxeImage(title_image_url,"game-title"); hostedThumbs=await hostDeluxeImages(thumbnail_images,"game-thumbnail"); hostedIcon=await hostDeluxeImage(icon_url,"game-icon"); } catch(e) { $("submitGameButton").disabled=false; return setGameFormMessage("Image upload failed: "+e.message,true); }
-    const {error}=await sb.from("games").insert({creator_id:currentUser.id,title,title_image_url:hostedTitle||null,description,tags,age_recommendation:age_recommendation||null,thumbnail_url:hostedThumbs[0]||null,thumbnail_images:hostedThumbs,icon_url:hostedIcon||null,game_url,discord_url:discord_url||null,fandom_url:fandom_url||null,promo_videos:promo_videos.videos,chat_enabled:$("gameChatEnabled").checked,status:"pending"});
+    let hostedTitle=title_image_url,hostedBanner=game_of_day_banner_url,hostedThumbs=thumbnail_images,hostedIcon=icon_url;
+    try { hostedTitle=await hostDeluxeImage(title_image_url,"game-title"); hostedBanner=await hostDeluxeImage(game_of_day_banner_url,"game-of-day-banner"); hostedThumbs=await hostDeluxeImages(thumbnail_images,"game-thumbnail"); hostedIcon=await hostDeluxeImage(icon_url,"game-icon"); } catch(e) { $("submitGameButton").disabled=false; return setGameFormMessage("Image upload failed: "+e.message,true); }
+    const {error}=await sb.from("games").insert({creator_id:currentUser.id,title,title_image_url:hostedTitle||null,game_of_day_banner_url:hostedBanner||null,description,tags,age_recommendation:age_recommendation||null,thumbnail_url:hostedThumbs[0]||null,thumbnail_images:hostedThumbs,icon_url:hostedIcon||null,game_url,discord_url:discord_url||null,fandom_url:fandom_url||null,promo_videos:promo_videos.videos,chat_enabled:$("gameChatEnabled").checked,status:"pending"});
     $("submitGameButton").disabled=false;
     if(error){console.error(error);return setGameFormMessage(error.message,true);}
     $("gameForm").reset();
@@ -3465,6 +3491,7 @@ function loadFromDeluxe(onLoaded) {
     $("submitGameButton").textContent = "Save changes";
     $("gameTitle").value = game.title || "";
     $("gameTitleImage").value = game.title_image_url || "";
+    $("gameOfDayBanner").value = game.game_of_day_banner_url || "";
     $("gameDescription").value = game.description || "";
     $("gameGenres").value = getGameGenres(game).join(", ");
     $("gameAgeRecommendation").value = game.age_recommendation || game.age_rating || "";
@@ -3489,6 +3516,7 @@ function loadFromDeluxe(onLoaded) {
     $("submitGameButton").textContent = "Submit game";
     $("gameForm")?.reset();
     $("gameTitleImage").value = "";
+    $("gameOfDayBanner").value = "";
     $("gameChatEnabled").checked = true;
     $("gameGenres").value = "";
     $("gameAgeRecommendation").value = "";
@@ -3547,6 +3575,7 @@ function loadFromDeluxe(onLoaded) {
     const title = $("gameTitle").value.trim();
     const description = $("gameDescription").value.trim();
     const title_image_url = $("gameTitleImage").value.trim();
+    const game_of_day_banner_url = $("gameOfDayBanner").value.trim();
     const age_recommendation = $("gameAgeRecommendation").value;
     const thumbnailResult=readGameThumbnails();
     const thumbnail_images=thumbnailResult.images;
@@ -3565,14 +3594,15 @@ function loadFromDeluxe(onLoaded) {
     if (!validGameUrl(game_url)) return setGameFormMessage("Enter a valid HTTP or HTTPS game URL.", true);
     if (icon_url && !validGameUrl(icon_url)) return setGameFormMessage("The icon URL must be HTTP or HTTPS.", true);
     if (title_image_url && !validGameUrl(title_image_url)) return setGameFormMessage("The title image URL must be HTTP or HTTPS.", true);
+    if (game_of_day_banner_url && !validGameUrl(game_of_day_banner_url)) return setGameFormMessage("The Game of the Day banner URL must be HTTP or HTTPS.", true);
     $("submitGameButton").disabled=true;
     setGameFormMessage("Saving changes…");
-    let hostedTitle=title_image_url,hostedThumbs=thumbnail_images,hostedIcon=icon_url;
-    try { hostedTitle=await hostDeluxeImage(title_image_url,"game-title"); hostedThumbs=await hostDeluxeImages(thumbnail_images,"game-thumbnail"); hostedIcon=await hostDeluxeImage(icon_url,"game-icon"); } catch(e) { $("submitGameButton").disabled=false; return setGameFormMessage("Image upload failed: "+e.message,true); }
+    let hostedTitle=title_image_url,hostedBanner=game_of_day_banner_url,hostedThumbs=thumbnail_images,hostedIcon=icon_url;
+    try { hostedTitle=await hostDeluxeImage(title_image_url,"game-title"); hostedBanner=await hostDeluxeImage(game_of_day_banner_url,"game-of-day-banner"); hostedThumbs=await hostDeluxeImages(thumbnail_images,"game-thumbnail"); hostedIcon=await hostDeluxeImage(icon_url,"game-icon"); } catch(e) { $("submitGameButton").disabled=false; return setGameFormMessage("Image upload failed: "+e.message,true); }
     const previous=allPublishedGames.find(g=>g.id===id)||adminAllGames.find(g=>g.id===id);
-    const oldImages=[previous?.title_image_url,previous?.thumbnail_url,previous?.icon_url,...(previous?.thumbnail_images||[])];
-    const newImages=[hostedTitle,hostedIcon,...hostedThumbs];
-    let updateQuery=sb.from("games").update({title,title_image_url:hostedTitle||null,description,tags,age_recommendation:age_recommendation||null,thumbnail_url:hostedThumbs[0]||null,thumbnail_images:hostedThumbs,icon_url:hostedIcon||null,game_url,discord_url:discord_url||null,fandom_url:fandom_url||null,promo_videos:promo_videos.videos,chat_enabled:$("gameChatEnabled").checked,updated_at:new Date().toISOString()}).eq("id",id);
+    const oldImages=[previous?.title_image_url,previous?.game_of_day_banner_url,previous?.thumbnail_url,previous?.icon_url,...(previous?.thumbnail_images||[])];
+    const newImages=[hostedTitle,hostedBanner,hostedIcon,...hostedThumbs];
+    let updateQuery=sb.from("games").update({title,title_image_url:hostedTitle||null,game_of_day_banner_url:hostedBanner||null,description,tags,age_recommendation:age_recommendation||null,thumbnail_url:hostedThumbs[0]||null,thumbnail_images:hostedThumbs,icon_url:hostedIcon||null,game_url,discord_url:discord_url||null,fandom_url:fandom_url||null,promo_videos:promo_videos.videos,chat_enabled:$("gameChatEnabled").checked,updated_at:new Date().toISOString()}).eq("id",id);
     if(currentRole!=="admin")updateQuery=updateQuery.eq("creator_id",currentUser.id);
     const {error} = await updateQuery;
     $("submitGameButton").disabled=false;
@@ -4162,7 +4192,7 @@ flushDeluxePlayTracking();
     root.innerHTML='<div class="loading">Loading every game…</div>';
     const rows=[];const batch=500;let from=0;
     while(true){
-      const {data,error}=await sb.from("games").select("id,title,description,thumbnail_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,icon_url,title_image_url,tags,age_recommendation,thumbnail_images,discord_url,fandom_url,promo_videos,profiles(username)").order("created_at",{ascending:false}).range(from,from+batch-1);
+      const {data,error}=await sb.from("games").select("id,title,description,thumbnail_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,icon_url,title_image_url,game_of_day_banner_url,tags,age_recommendation,thumbnail_images,discord_url,fandom_url,promo_videos,profiles(username)").order("created_at",{ascending:false}).range(from,from+batch-1);
       if(error){root.innerHTML='<div class="loading">Unable to load the game catalogue: '+escapeHtml(error.message)+'</div>';return;}
       rows.push(...(data||[]));if(!data||data.length<batch)break;from+=batch;
     }
@@ -4284,6 +4314,7 @@ flushDeluxePlayTracking();
     }
 
     await loadAdminAllGames();
+    await loadGameOfTheDayAdmin();
     await loadAdminReports();
 
     if (recentMessagesResult.error) {
