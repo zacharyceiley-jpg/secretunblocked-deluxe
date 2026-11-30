@@ -3286,6 +3286,94 @@ function loadFromDeluxe(onLoaded) {
     showPage("gameDetail");
   }
 
+  async function loadGameOfTheDay(){
+    const section=$("gameOfTheDaySection"),grid=$("gameOfTheDayGrid");
+    if(!section||!grid||!sb)return;
+    section.style.display="none";
+    grid.replaceChildren();
+    const {data,error}=await sb.from("deluxe_game_of_day_slots")
+      .select("slot,game_id,expires_at")
+      .gt("expires_at",new Date().toISOString())
+      .order("slot",{ascending:true});
+    if(error){console.warn("Game of the Day could not be loaded:",error.message);return;}
+    const featured=(data||[]).map(row=>({
+      ...row,
+      game:allPublishedGames.find(game=>game.id===row.game_id)
+    })).filter(row=>row.game&&row.game.status==="published"&&validGameUrl(row.game.game_of_day_banner_url));
+    if(!featured.length)return;
+    featured.forEach(row=>{
+      const card=document.createElement("button");
+      card.type="button";
+      card.className="game-of-day-card";
+      card.setAttribute("aria-label","Play "+(row.game.title||"Game of the Day"));
+      card.style.backgroundImage='url("'+row.game.game_of_day_banner_url+'")';
+      const copy=document.createElement("div");
+      const label=document.createElement("span");
+      label.textContent="GAME OF THE DAY";
+      const title=document.createElement("strong");
+      title.textContent=row.game.title||"Untitled Game";
+      copy.append(label,title);
+      card.append(copy);
+      card.addEventListener("click",()=>openGame(row.game.id));
+      grid.append(card);
+    });
+    section.style.display="block";
+  }
+
+  function renderGameOfTheDayAdmin(){
+    if(currentRole!=="admin")return;
+    const games=adminAllGames.filter(game=>game.status==="published");
+    const options='<option value="">Select a published game</option>'+games.map(game=>{
+      const hasBanner=validGameUrl(game.game_of_day_banner_url);
+      return '<option value="'+escapeHtml(game.id)+'" '+(!hasBanner?'disabled':'')+'>'+escapeHtml(game.title||"Untitled Game")+(hasBanner?"":" — banner image required")+'</option>';
+    }).join("");
+    for(let slot=1;slot<=3;slot++){
+      const select=$("gameOfDaySelect"+slot);
+      if(select)select.innerHTML=options;
+    }
+  }
+
+  async function loadGameOfTheDayAdmin(){
+    if(currentRole!=="admin")return;
+    renderGameOfTheDayAdmin();
+    const status=$("gameOfDayAdminStatus");
+    const {data,error}=await sb.from("deluxe_game_of_day_slots")
+      .select("slot,game_id,expires_at")
+      .order("slot",{ascending:true});
+    if(error){if(status)status.textContent="Could not load current feature: "+error.message;return;}
+    const active=(data||[]).filter(row=>new Date(row.expires_at).getTime()>Date.now());
+    active.forEach(row=>{
+      const select=$("gameOfDaySelect"+row.slot);
+      if(select)select.value=row.game_id;
+    });
+    if(status){
+      status.textContent=active.length
+        ? "Current feature expires "+new Date(active[0].expires_at).toLocaleString()+"."
+        : "No active Game of the Day feature.";
+    }
+  }
+
+  async function publishGameOfDay(){
+    if(currentRole!=="admin"||!currentUser)return;
+    const ids=[1,2,3].map(slot=>$("gameOfDaySelect"+slot)?.value||"");
+    const status=$("gameOfDayAdminStatus"),button=$("publishGameOfDayButton");
+    if(ids.some(id=>!id)){if(status)status.textContent="Choose a game for all three slots.";return;}
+    if(new Set(ids).size!==3){if(status)status.textContent="Choose three different games.";return;}
+    const selected=ids.map(id=>adminAllGames.find(game=>game.id===id));
+    if(selected.some(game=>!game||game.status!=="published"||!validGameUrl(game.game_of_day_banner_url))){
+      if(status)status.textContent="Each selected game must be published and have a valid banner image.";
+      return;
+    }
+    if(button){button.disabled=true;button.textContent="Publishing…";}
+    if(status)status.textContent="Publishing the three featured games…";
+    const {error}=await sb.rpc("publish_deluxe_game_of_day",{p_game_ids:ids});
+    if(button){button.disabled=false;button.textContent="Publish for 24 hours";}
+    if(error){if(status)status.textContent=error.message;return;}
+    if(status)status.textContent="Game of the Day published! All three games expire in 24 hours.";
+    await loadGameOfTheDayAdmin();
+    await loadGameOfTheDay();
+  }
+
   async function loadGames(){
     if (!sb) return;
     $("gameGrid").innerHTML = '<div class="loading">Loading games…</div>';
