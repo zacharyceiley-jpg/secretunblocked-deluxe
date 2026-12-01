@@ -1824,7 +1824,7 @@ function loadFromDeluxe(onLoaded) {
   $("badgeProofImage")?.addEventListener("change",event=>showBadgeProofFile(event.target.files?.[0]||null));
   document.addEventListener("paste",event=>{
     if(!$("badgesPage")?.classList.contains("active"))return;
-    const imageItem=Array.from(event.clipboardData?.items||[]).find(item=>item.kind==="file"&&/^image\\/(png|jpeg|webp)$/.test(item.type));
+    const imageItem=Array.from(event.clipboardData?.items||[]).find(item=>item.kind==="file"&&/^image\/(png|jpeg|webp)$/.test(item.type));
     const file=imageItem?.getAsFile();
     if(file){event.preventDefault();showBadgeProofFile(file);}
   });
