@@ -523,6 +523,20 @@ body{
 .community-word-filter-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .community-word-filter-row strong{overflow-wrap:anywhere}
 .community-word-filter-remove{flex:0 0 auto}
+.friend-chat-admin-list{display:grid;gap:9px;margin-top:14px}
+.friend-chat-admin-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.friend-chat-admin-row small{display:block;color:var(--muted);margin-top:3px}
+.friend-chat-admin-row button{flex:0 0 auto}
+.friend-chat-composer{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px}
+.friend-chat-composer .social-textarea{flex:1 1 100%;margin:0}
+.friend-chat-plus{width:42px;height:42px;flex:0 0 42px;border-radius:12px;font-size:22px;padding:0}
+.friend-chat-send{min-width:92px}
+.friend-chat-preview{display:flex;align-items:center;gap:10px;padding:9px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.friend-chat-preview img{width:64px;height:64px;object-fit:cover;border-radius:9px}
+.friend-chat-preview button{margin-left:auto}
+.friend-chat-image{display:block;max-width:min(260px,100%);max-height:260px;object-fit:contain;border-radius:12px;margin-top:7px}
+.friend-chat-mode{margin:6px 0 12px}
+@media(max-width:560px){.friend-chat-admin-row{align-items:flex-start;flex-direction:column}.friend-chat-admin-row button{width:100%}}
 </style>
 
 <style id="deluxe-admin-v2">
@@ -978,7 +992,7 @@ function loadFromDeluxe(onLoaded) {
 
 
     
-<div id="friendChatModal" class="modal hidden" aria-hidden="true"><div class="modal-backdrop" onclick="closeModal('friendChatModal')"></div><section class="modal-card" style="width:min(620px,100%)"><button class="modal-close" onclick="closeModal('friendChatModal')">×</button><p class="eyebrow">FRIENDS</p><h2 id="friendChatTitle">Chat</h2><div id="friendChatFeed" class="social-feed"></div><form id="friendChatForm"><textarea id="friendChatInput" class="social-textarea" maxlength="1000" placeholder="Message your friend…" required></textarea><button class="primary" type="submit">Send</button></form></section></div>
+<div id="friendChatModal" class="modal hidden" aria-hidden="true"><div class="modal-backdrop" onclick="closeModal('friendChatModal')"></div><section class="modal-card" style="width:min(620px,100%)"><button class="modal-close" onclick="closeModal('friendChatModal')">×</button><p class="eyebrow">FRIENDS</p><h2 id="friendChatTitle">Chat</h2><p id="friendChatModeStatus" class="small-note friend-chat-mode"></p><div id="friendChatFeed" class="social-feed"></div><form id="friendChatForm"><input id="friendChatFile" type="file" accept="image/*" hidden><div id="friendChatAttachmentPreview" class="friend-chat-preview hidden"></div><div class="friend-chat-composer"><textarea id="friendChatInput" class="social-textarea" maxlength="1000" placeholder="Message your friend…"></textarea><button id="friendChatAttachButton" class="secondary friend-chat-plus" type="button" aria-label="Attach an image" title="Attach an image">＋</button><button id="friendChatSendButton" class="primary friend-chat-send" type="submit">Send</button></div></form></section></div>
 <div id="createGameCommunityModal" class="modal hidden" aria-hidden="true"><div class="modal-backdrop" data-close-create-community></div><section class="modal-card" style="width:min(500px,100%)"><button class="modal-close" type="button" data-close-create-community>×</button><p class="eyebrow">GAME COMMUNITIES</p><h2>Create a community</h2><p class="small-note">Choose one of your games to start a shared community. You can link more games later.</p><form id="createGameCommunityForm"><label for="createCommunityGame">Starting game</label><select id="createCommunityGame" class="social-input"><option value="">Create without linking a game</option></select><label for="createCommunityName">Community name</label><input id="createCommunityName" class="social-input" maxlength="60" placeholder="e.g. My Game Community" required><label for="createCommunityImage">Community image URL (optional)</label><input id="createCommunityImage" class="social-input" type="url" placeholder="https://…"><div class="social-actions" style="justify-content:flex-end;margin-top:18px"><button type="button" class="secondary" data-close-create-community>Cancel</button><button type="submit" class="primary" id="createCommunitySubmit">Create community</button></div><p id="createCommunityMessage" class="auth-message" role="status"></p></form></section></div><div id="groupChatModal" class="modal hidden" aria-hidden="true"><div class="modal-backdrop" onclick="closeModal('groupChatModal')"></div><section class="modal-card" style="width:min(620px,100%)"><button class="modal-close" onclick="closeModal('groupChatModal')">×</button><p class="eyebrow">GROUP CHAT</p><h2 id="groupChatTitle">Group</h2><div class="social-actions"><select id="groupInviteFriend" class="social-select" aria-label="Choose a friend to invite"><option value="">Choose a friend…</option></select><button id="groupInviteButton" class="secondary" type="button">Add friend</button></div><div id="groupChatFeed" class="social-feed"></div><form id="groupChatForm"><textarea id="groupChatInput" class="social-textarea" maxlength="1000" placeholder="Message the group…" required></textarea><button class="primary" type="submit">Send</button></form></section></div>
 <div id="deluxeToast" class="deluxe-toast hidden" role="status" aria-live="polite"><strong id="deluxeToastTitle"></strong><p id="deluxeToastBody"></p></div><section id="inboxPage" class="page">
       <div class="page-title">
@@ -1053,6 +1067,16 @@ function loadFromDeluxe(onLoaded) {
           </div>
           <div id="communityWordFilterStatus" class="auth-message" role="status" aria-live="polite"></div>
           <div id="communityWordFilterList" class="community-word-filter-list"><div class="loading">Loading filtered words…</div></div>
+        </div>
+
+        <div class="section-heading" style="margin-top:30px">
+          <div><p class="eyebrow">FRIEND CHAT CONTROLS</p><h2>Test Privileges</h2></div>
+        </div>
+        <div class="game-uploader">
+          <p class="small-note">Enable Test Privileges for one selected friend conversation. The word filter is paused only in that chat; every other chat remains filtered.</p>
+          <label for="adminFriendChatSearch">Search conversations<input id="adminFriendChatSearch" type="search" placeholder="Search either username…" oninput="renderAdminFriendChats()"></label>
+          <div id="adminFriendChatStatus" class="auth-message" role="status"></div>
+          <div id="adminFriendChatList" class="friend-chat-admin-list"><div class="loading">Load the Community tab to view conversations.</div></div>
         </div>
 
         <div class="section-heading">
@@ -4225,6 +4249,54 @@ flushDeluxePlayTracking();
     `).join("") || '<div class="loading">No filtered words match your search.</div>';
   }
 
+  let adminFriendChatRows = [];
+  function renderAdminFriendChats(){
+    const root=$("adminFriendChatList");if(!root)return;
+    const q=String($("adminFriendChatSearch")?.value||"").trim().toLowerCase();
+    const rows=adminFriendChatRows.filter(row=>(row.nameA+" "+row.nameB).toLowerCase().includes(q));
+    root.innerHTML=rows.map(row=>'<div class="friend-chat-admin-row"><div><strong>'+escapeHtml(row.nameA)+' ↔ '+escapeHtml(row.nameB)+'</strong><small>'+row.messageCount+' recent messages · Latest: '+escapeHtml(new Date(row.latest).toLocaleString())+'</small></div><button class="'+(row.enabled?'secondary':'primary')+'" type="button" onclick="toggleAdminFriendChatTestPrivileges(\''+row.user_a+'\',\''+row.user_b+'\','+(row.enabled?'false':'true')+')">'+(row.enabled?'Disable Test Privileges':'Enable Test Privileges')+'</button></div>').join("")||'<div class="admin-report-empty">No friend conversations match this search.</div>';
+  }
+  async function loadAdminFriendChats(){
+    const root=$("adminFriendChatList");if(!root||currentRole!=="admin")return;
+    root.innerHTML='<div class="loading">Loading friend conversations…</div>';
+    const {data:messages,error}=await sb.from("friend_messages").select("sender_id,recipient_id,created_at").order("created_at",{ascending:false}).limit(2000);
+    if(error){root.innerHTML='<div class="admin-report-empty">Could not load conversations: '+escapeHtml(error.message)+'</div>';return;}
+    const pairs=new Map();
+    (messages||[]).forEach(m=>{
+      const user_a=m.sender_id<m.recipient_id?m.sender_id:m.recipient_id;
+      const user_b=m.sender_id<m.recipient_id?m.recipient_id:m.sender_id;
+      const key=user_a+":"+user_b;
+      const row=pairs.get(key)||{user_a,user_b,messageCount:0,latest:m.created_at};
+      row.messageCount++;if(new Date(m.created_at)>new Date(row.latest))row.latest=m.created_at;
+      pairs.set(key,row);
+    });
+    const list=[...pairs.values()];
+    if(!list.length){adminFriendChatRows=[];renderAdminFriendChats();return;}
+    const ids=[...new Set(list.flatMap(r=>[r.user_a,r.user_b]))];
+    const [{data:profiles,error:profileError},{data:settings,error:settingsError}]=await Promise.all([
+      sb.from("profiles").select("id,username").in("id",ids),
+      sb.from("friend_chat_settings").select("user_a,user_b,test_privileges_enabled")
+    ]);
+    if(profileError||settingsError){root.innerHTML='<div class="admin-report-empty">Could not load chat settings: '+escapeHtml((profileError||settingsError).message)+'</div>';return;}
+    const names=new Map((profiles||[]).map(p=>[p.id,p.username||"User"]));
+    const modes=new Map((settings||[]).map(x=>[x.user_a+":"+x.user_b,!!x.test_privileges_enabled]));
+    adminFriendChatRows=list.map(r=>({...r,nameA:names.get(r.user_a)||"Unknown user",nameB:names.get(r.user_b)||"Unknown user",enabled:modes.get(r.user_a+":"+r.user_b)||false}));
+    renderAdminFriendChats();
+  }
+  async function toggleAdminFriendChatTestPrivileges(userA,userB,enabled){
+    if(currentRole!=="admin"||!currentUser)return;
+    const status=$("adminFriendChatStatus");
+    if(status)status.textContent="Saving chat setting…";
+    const {error}=await sb.from("friend_chat_settings").upsert({
+      user_a:userA,user_b:userB,test_privileges_enabled:!!enabled,updated_by:currentUser.id,updated_at:new Date().toISOString()
+    },{onConflict:"user_a,user_b"});
+    if(error){if(status)status.textContent="Could not save: "+error.message;return;}
+    if(status)status.textContent="Test Privileges "+(enabled?"enabled":"disabled")+" for this conversation.";
+    await loadAdminFriendChats();
+  }
+  window.renderAdminFriendChats=renderAdminFriendChats;
+  window.toggleAdminFriendChatTestPrivileges=toggleAdminFriendChatTestPrivileges;
+
   async function loadCommunityWordFilter(){
     const root = $("communityWordFilterList");
     if (!root || currentRole !== "admin") return;
@@ -4390,6 +4462,7 @@ flushDeluxePlayTracking();
     await loadAdminCreatedThemeGiftThemes();
     await loadAdminSeasonalBundles();
     await loadCommunityWordFilter();
+    await loadAdminFriendChats();
 
     const [
       usersResult,
@@ -4912,9 +4985,73 @@ window.respondFriendRequest=async(id,accept)=>{const {error}=await sb.from("frie
 async function friends(){if(!currentUser)return;const {data,error}=await sb.from("friendships").select("friend_id,profiles!friendships_friend_id_fkey(username,avatar_url)").eq("user_id",currentUser.id);if(error){el("friendsList").textContent="Unable to load friends.";return}el("friendsList").innerHTML=(data||[]).map(f=>'<div class="social-row"><img src="'+escapeHtml(f.profiles?.avatar_url||"")+'" alt="" onerror="this.style.display=\'none\'" style="width:30px;height:30px;border-radius:50%;object-fit:cover;flex:0 0 30px"><div class="grow"><strong>'+escapeHtml(f.profiles?.username||"User")+'</strong><br><small class="presence-pill" id="friendPresence-'+f.friend_id+'">Checking status…</small></div><button class="secondary" onclick="openFriendChat(\''+f.friend_id+'\',\''+escapeHtml(f.profiles?.username||"Friend").replace(/'/g,"&#039;")+'\')">Chat</button></div>').join("")||'<p class="social-muted">Add users to start a friends list.</p>'}
 async function findUsers(){if(!currentUser)return;const q=(el("friendSearch")?.value||"").trim();const {data,error}=await sb.from("profiles").select("id,username").ilike("username","%"+q.replace(/[%_]/g,"")+"%").neq("id",currentUser.id).order("username").limit(12);if(error)return;el("friendSearchResults").innerHTML=(data||[]).map(u=>'<div class="social-row"><div class="grow">'+escapeHtml(u.username)+'</div><button class="secondary" onclick="sendFriendRequest(\''+u.id+'\')">＋ Add</button></div>').join("")||'<p class="social-muted">No users found.</p>'}
 el("friendSearch")?.addEventListener("input",()=>findUsers());
-window.openFriendChat=async(id,name)=>{const {data}=await sb.from("friendships").select("friend_id").eq("user_id",currentUser.id).eq("friend_id",id).maybeSingle();if(!data)return alert("Accept a friend request before chatting.");friendId=id;friendName=name;el("friendChatTitle").textContent=name;openModal("friendChatModal");await friendMessages()};
-async function friendMessages(){if(!friendId)return;const {data,error}=await sb.from("friend_messages").select("id,sender_id,content,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+friendId+"),and(sender_id.eq."+friendId+",recipient_id.eq."+currentUser.id+")").order("created_at").limit(100);if(error){el("friendChatFeed").textContent=error.message;return}el("friendChatFeed").innerHTML=(data||[]).map(m=>'<div class="social-post"><strong>'+ (m.sender_id===currentUser.id?"You":escapeHtml(friendName))+'</strong><small class="social-muted"> · '+escapeHtml(date(m.created_at))+'</small><p>'+escapeHtml(m.content)+'</p></div>').join("")||'<p class="social-muted">Start the conversation.</p>'}
-el("friendChatForm")?.addEventListener("submit",async e=>{e.preventDefault();const content=el("friendChatInput").value.trim();if(!content||!friendId)return;const {error}=await sb.from("friend_messages").insert({sender_id:currentUser.id,recipient_id:friendId,content});if(error)return alert(error.message);el("friendChatInput").value="";await friendMessages()});
+let pendingFriendImage=null,pendingFriendImageUrl=null;
+function clearPendingFriendImage(){
+ if(pendingFriendImageUrl)URL.revokeObjectURL(pendingFriendImageUrl);
+ pendingFriendImage=null;pendingFriendImageUrl=null;
+ const preview=el("friendChatAttachmentPreview");if(preview){preview.innerHTML="";preview.classList.add("hidden");}
+ if(el("friendChatFile"))el("friendChatFile").value="";
+}
+function setPendingFriendImage(file){
+ if(!file)return;
+ if(!file.type||!file.type.startsWith("image/")){toast("Image not supported","Choose an image file.");return;}
+ if(file.size>5*1024*1024){toast("Image too large","Friend-chat images must be 5 MB or smaller.");return;}
+ clearPendingFriendImage();pendingFriendImage=file;pendingFriendImageUrl=URL.createObjectURL(file);
+ const preview=el("friendChatAttachmentPreview");
+ if(preview){preview.innerHTML='<img src="'+pendingFriendImageUrl+'" alt="Image preview"><span class="small-note">'+escapeHtml(file.name||"Pasted image")+'</span><button type="button" class="secondary" id="friendChatRemoveImage" aria-label="Remove image">×</button>';preview.classList.remove("hidden");el("friendChatRemoveImage")?.addEventListener("click",clearPendingFriendImage);}
+}
+async function cleanupFriendChatAttachments(){
+ if(!friendId||!currentUser)return;
+ const {data,error}=await sb.from("friend_message_attachment_cleanup").select("path").eq("user_a",currentUser.id<friendId?currentUser.id:friendId).eq("user_b",currentUser.id<friendId?friendId:currentUser.id).limit(100);
+ if(error||!data?.length)return;
+ const paths=data.map(x=>x.path);
+ const {error:removeError}=await sb.storage.from("deluxe-images").remove(paths);
+ if(removeError){console.warn("Friend chat image cleanup pending:",removeError.message);return;}
+ await sb.from("friend_message_attachment_cleanup").delete().in("path",paths);
+}
+window.openFriendChat=async(id,name)=>{const {data}=await sb.from("friendships").select("friend_id").eq("user_id",currentUser.id).eq("friend_id",id).maybeSingle();if(!data)return alert("Accept a friend request before chatting.");friendId=id;friendName=name;el("friendChatTitle").textContent=name;openModal("friendChatModal");await cleanupFriendChatAttachments();await friendMessages()};
+async function friendMessages(){
+ if(!friendId)return;
+ const a=currentUser.id<friendId?currentUser.id:friendId,b=currentUser.id<friendId?friendId:currentUser.id;
+ const [{data,error},{data:setting}]=await Promise.all([
+  sb.from("friend_messages").select("id,sender_id,content,image_url,created_at").or("and(sender_id.eq."+currentUser.id+",recipient_id.eq."+friendId+"),and(sender_id.eq."+friendId+",recipient_id.eq."+currentUser.id+")").order("created_at").limit(100),
+  sb.from("friend_chat_settings").select("test_privileges_enabled").eq("user_a",a).eq("user_b",b).maybeSingle()
+ ]);
+ if(error){el("friendChatFeed").textContent=error.message;return}
+ const mode=!!setting?.test_privileges_enabled;
+ if(el("friendChatModeStatus"))el("friendChatModeStatus").textContent=mode?"Test Privileges is enabled in this chat. The word filter is paused here.":"";
+ el("friendChatFeed").innerHTML=(data||[]).map(m=>'<div class="social-post"><strong>'+(m.sender_id===currentUser.id?"You":escapeHtml(friendName))+'</strong><small class="social-muted"> · '+escapeHtml(date(m.created_at))+'</small>'+(m.content&&m.content!=="Image"?'<p>'+escapeHtml(m.content)+'</p>':"")+(m.image_url?'<a href="'+escapeHtml(m.image_url)+'" target="_blank" rel="noopener"><img class="friend-chat-image" src="'+escapeHtml(m.image_url)+'" alt="Image sent in chat" loading="lazy"></a>':"")+'</div>').join("")||'<p class="social-muted">Start the conversation.</p>';
+ await cleanupFriendChatAttachments();
+}
+el("friendChatAttachButton")?.addEventListener("click",()=>el("friendChatFile")?.click());
+el("friendChatFile")?.addEventListener("change",e=>setPendingFriendImage(e.target.files?.[0]));
+el("friendChatInput")?.addEventListener("paste",e=>{
+ const item=[...(e.clipboardData?.items||[])].find(x=>x.type&&x.type.startsWith("image/"));
+ if(item){const file=item.getAsFile();if(file){e.preventDefault();setPendingFriendImage(file);}}
+});
+el("friendChatForm")?.addEventListener("submit",async e=>{
+ e.preventDefault();if(!friendId||!currentUser)return;
+ const content=el("friendChatInput").value.trim(),file=pendingFriendImage;
+ if(!content&&!file)return;
+ const button=el("friendChatSendButton");if(button){button.disabled=true;button.textContent="Sending…";}
+ let uploadedPath=null,imageUrl=null;
+ try{
+  if(file){
+   const a=currentUser.id<friendId?currentUser.id:friendId,b=currentUser.id<friendId?friendId:currentUser.id;
+   const ext=({ "image/jpeg":"jpg","image/png":"png","image/gif":"gif","image/webp":"webp","image/avif":"avif" })[file.type]||"png";
+   uploadedPath="friend-chat/"+a+"_"+b+"/"+currentUser.id+"/"+crypto.randomUUID()+"."+ext;
+   const {error:uploadError}=await sb.storage.from("deluxe-images").upload(uploadedPath,file,{contentType:file.type,cacheControl:"3600",upsert:false});
+   if(uploadError)throw uploadError;
+   imageUrl=sb.storage.from("deluxe-images").getPublicUrl(uploadedPath).data.publicUrl;
+  }
+  const {error}=await sb.from("friend_messages").insert({sender_id:currentUser.id,recipient_id:friendId,content:content||"Image",image_url:imageUrl,attachment_path:uploadedPath});
+  if(error)throw error;
+  el("friendChatInput").value="";clearPendingFriendImage();await friendMessages();
+ }catch(error){
+  if(uploadedPath)await sb.storage.from("deluxe-images").remove([uploadedPath]);
+  toast("Message not sent",error.message||"Please try again.");
+ }finally{if(button){button.disabled=false;button.textContent="Send";}}
+});
 async function groups(){if(!currentUser)return;const {data,error}=await sb.from("deluxe_group_members").select("group_id,deluxe_groups(id,name,image_url)").eq("user_id",currentUser.id);if(error){el("groupsList").textContent="Unable to load groups.";return}el("groupsList").innerHTML=(data||[]).map(x=>x.deluxe_groups?'<div class="social-row"><img src="'+escapeHtml(x.deluxe_groups.image_url||"")+'" alt="" onerror="this.style.display=\'none\'" style="width:34px;height:34px;border-radius:10px;object-fit:cover;flex:0 0 34px"><div class="grow">'+escapeHtml(x.deluxe_groups.name)+'</div><button class="secondary" onclick="openGroupChat(\''+x.group_id+'\',\''+escapeHtml(x.deluxe_groups.name).replace(/'/g,"&#039;")+'\')">Open</button></div>':"").join("")||'<p class="social-muted">No groups yet.</p>'}
 el("createGroupForm")?.addEventListener("submit",async e=>{e.preventDefault();const name=el("groupNameInput").value.trim();if(!name)return;const {data,error}=await sb.from("deluxe_groups").insert({name,owner_id:currentUser.id}).select("id,name").single();if(error)return alert(error.message);const m=await sb.from("deluxe_group_members").insert({group_id:data.id,user_id:currentUser.id});if(m.error)return alert(m.error.message);el("groupNameInput").value="";await groups();window.openGroupChat(data.id,data.name)});
 window.openGroupChat=async(id,name)=>{groupId=id;groupName=name;el("groupChatTitle").textContent=name;openModal("groupChatModal");await loadGroupInviteOptions();await groupMessages()};
@@ -5483,7 +5620,7 @@ window.openGameDetails=function(id){
   function categoryFor(title){
     const t=title.toLowerCase();
     if(t.includes("user information"))return "user-info";
-    if(t.includes("word filter")||t.includes("recent messages"))return "community";
+    if(t.includes("word filter")||t.includes("recent messages")||t.includes("friend chat"))return "community";
     if(t.includes("suspensions")||t.includes("bans")||t.includes("reports"))return "moderation";
     if(t.includes("recent games")||t.includes("all games")||t.includes("game catalogue")||t.includes("seasonal bundle"))return "games";
     if(t.includes("delubux"))return "currency";
