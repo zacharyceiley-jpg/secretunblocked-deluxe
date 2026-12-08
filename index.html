@@ -2360,13 +2360,13 @@ function loadFromDeluxe(onLoaded) {
     ];
     grid.innerHTML="";
     for(const role of roles){
-      const owned=currentRoles.includes(role.id),blocked=currentRole==="admin";
+      const owned=currentRoles.includes(role.id);
       const card=document.createElement("article");card.className="exclusive-theme-card";
       const body=document.createElement("div");body.className="exclusive-theme-body";
-      const status=document.createElement("div");status.className="theme-status"+(owned?" unlocked":"");status.textContent=owned?"✓ Owned":role.adminOnly?"Admin granted":blocked?"Admin account":"Available";
+      const status=document.createElement("div");status.className="theme-status"+(owned?" unlocked":"");status.textContent=owned?"✓ Owned":role.adminOnly?"Admin granted":"Available";
       const title=document.createElement("h3");title.textContent=role.name;title.style.color=role.color;
       const desc=document.createElement("p");desc.textContent=role.description;
-      const buy=document.createElement("button");buy.className=owned?"secondary":"primary";buy.textContent=owned?"Owned":role.adminOnly?"Admin granted":"Buy · "+role.cost.toLocaleString()+" 🪙";buy.disabled=owned||blocked||!currentUser||!!role.adminOnly; if(!role.adminOnly)buy.onclick=()=>buyDelubuxRole(role.id);
+      const buy=document.createElement("button");buy.className=owned?"secondary":"primary";buy.textContent=owned?"Owned":role.adminOnly?"Admin granted":"Buy · "+role.cost.toLocaleString()+" 🪙";buy.disabled=owned||!currentUser||!!role.adminOnly; if(!role.adminOnly)buy.onclick=()=>buyDelubuxRole(role.id);
       body.append(status,title,desc,buy);card.append(body);grid.append(card);
     }
   }
