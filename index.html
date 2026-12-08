@@ -832,7 +832,7 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
       <section id="gamesFriendsBar" class="games-friends-bar" aria-label="Your friends"><div class="friends-bar-heading"><strong>Friends</strong><span class="small-note">Sign in to see who is around</span></div><div class="friends-bar-list"><span class="small-note">Your friends will appear here.</span></div></section>
       <div class="game-toolbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
         <input id="gameSearch" class="game-search" type="search" placeholder="Search games…" style="flex:1;min-width:190px">
-        <button class="primary hidden" id="openGameUploader" type="button" title="Publisher or Admin access required" aria-label="Add a game">＋ Add game</button>
+        <button class="primary hidden" id="openGameUploader" type="button" title="OG, Bug Hunter or Admin access required" aria-label="Add a game">＋ Add game</button>
         <button class="secondary" type="button" onclick="showDeluxePlaytime()">⏱ Playtime</button>
       </div>
       <div class="game-toolbar" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px">
@@ -5342,9 +5342,10 @@ window.openGameDetails=function(id){
     const tags=getGameGenres(g).map(t=>'<span class="game-tag">'+escapeHtml(t)+'</span>').join("");
     const rating=Number(g.average_rating||g.rating||0);
     const isOwner=!!currentUser&&g.creator_id===currentUser.id;
+    const canEditOwnGame=isOwner&&(currentRole==="admin"||currentRoles.includes("og")||currentRoles.includes("bug_hunter"));
     const discord=validGameUrl(g.discord_url||"")?'<a href="'+escapeHtml(g.discord_url)+'" target="_blank" rel="noopener" title="Discord"><img src="https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/discord-color-icon.png" alt="Discord"></a>':"";
     const fandom=validGameUrl(g.fandom_url||"")?'<a href="'+escapeHtml(g.fandom_url)+'" target="_blank" rel="noopener" title="Fandom"><img src="https://assets.streamlinehq.com/image/private/w_300,h_300,ar_1/f_auto/v1/icons/logos/fandom-urtw5vup5aklqnwhbxh08.png/fandom-wg2s5caqd65tbyuyrpcfc.png?_a=DATAiZAAZAA0" alt="Fandom"></a>':"";
-    const edit=isOwner?'<button type="button" onclick="editMyGame(\''+g.id+'\')" title="Edit game">✎</button>':"";
+    const edit=canEditOwnGame?'<button type="button" onclick="editMyGame(\''+g.id+'\')" title="Edit game">✎</button>':"";
     const videos=(Array.isArray(g.promo_videos)?g.promo_videos:[]).filter(v=>/^[A-Za-z0-9_-]{11}$/.test(v)).slice(0,2);
     const promo=videos.length?'<section class="game-detail-promo"><div class="section-heading"><h2>Promo videos</h2></div><div class="game-promo-grid">'+videos.map((v,i)=>'<div class="game-promo-card"><div class="game-promo-frame"><iframe src="https://www.youtube-nocookie.com/embed/'+v+'" title="'+title+' promo '+(i+1)+'" loading="lazy" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen></iframe></div></div>').join("")+'</div></section>':"";
     const titleDisplay=validGameUrl(g.title_image_url||"")?'<img class="game-detail-title-image" src="'+escapeHtml(g.title_image_url)+'" alt="'+title+'" loading="eager">' : '<h1>'+title+'</h1>';
