@@ -1,4 +1,4 @@
-const {createClient}=window.supabase;const db=createClient(window.SUD_CONFIG.supabaseUrl,window.SUD_CONFIG.supabasePublishableKey);const $=id=>document.getElementById(id);let user=null,event=null,categories=[],choices={},isAdmin=false;let countdown;
+const db=window.deluxeSupabase||window.supabase.createClient(window.SUD_CONFIG.supabaseUrl,window.SUD_CONFIG.supabasePublishableKey);const $=id=>document.getElementById(id);let user=null,event=null,categories=[],choices={},isAdmin=false;let countdown;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const say=(id,msg)=>$(id).textContent=msg;
 function tick(){if(!event)return;let ms=Math.max(0,new Date(event.closes_at)-Date.now());let n=Math.floor(ms/1000);for(const [id,v] of [["days",Math.floor(n/86400)],["hours",Math.floor(n%86400/3600)],["minutes",Math.floor(n%3600/60)],["seconds",n%60]])$(id).textContent=String(v).padStart(2,"0");if(ms===0){$("eventStatus").textContent="VOTING CLOSED";$("submitArea").classList.add("hidden");}}
