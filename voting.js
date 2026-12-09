@@ -8,4 +8,14 @@ $("submitVote").onclick=async()=>{if(!user)return;const payload=categories.map(c
 $("saveEvent").onclick=async()=>{const row={title:$("newTitle").value.trim(),description:$("newDescription").value.trim(),opens_at:new Date($("opensAt").value).toISOString(),closes_at:new Date($("closesAt").value).toISOString(),status:$("newStatus").value,created_by:user.id};if(!row.title||!$("opensAt").value||!$("closesAt").value){say("adminMessage","Fill in title and both dates.");return}const query=event?db.from("deluxe_vote_events").update(row).eq("id",event.id):db.from("deluxe_vote_events").insert(row);const {data,error}=await query.select().single();say("adminMessage",error?.message||(event?"Event updated.":"Event created. Add categories and nominees next."));if(data){event=data;$("eventTitle").textContent=event.title;}};
 $("addCategory").onclick=async()=>{if(!event)return say("adminMessage","Create the event first.");const {data,error}=await db.from("deluxe_vote_categories").insert({event_id:event.id,title:$("categoryTitle").value.trim()}).select().single();say("adminMessage",error?.message||"Category added.");if(data){categories.push(data);$("nomineeCategory").innerHTML=categories.map(c=>'<option value="'+c.id+'">'+esc(c.title)+'</option>').join("");}};
 $("addNominee").onclick=async()=>{const file=$("nomineeImageFile").files[0];let imageUrl=$("nomineeImage").value.trim();if(file){if(!file.type.startsWith("image/"))return say("adminMessage","Choose an image file.");const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");const path=event.id+"/"+crypto.randomUUID()+"-"+safe;say("adminMessage","Uploading nominee image…");const {error:uploadError}=await db.storage.from("deluxe-voting-nominees").upload(path,file,{contentType:file.type,upsert:false});if(uploadError)return say("adminMessage",uploadError.message);imageUrl=db.storage.from("deluxe-voting-nominees").getPublicUrl(path).data.publicUrl;}const row={category_id:$("nomineeCategory").value,name:$("nomineeName").value.trim(),image_url:imageUrl,description:$("nomineeDescription").value.trim()};if(!row.name||!/^https:\/\//i.test(row.image_url))return say("adminMessage","Enter a nominee name and upload or provide a secure image URL.");const {error}=await db.from("deluxe_vote_nominees").insert(row);say("adminMessage",error?.message||"Nominee added. Refresh the page to see it.")};
-db.auth.onAuthStateChange(()=>{setTimeout(()=>location.reload(),250)});init();
+db.auth.onAuthStateChange((authEvent,session)=>{
+  if(authEvent==="INITIAL_SESSION"||authEvent==="TOKEN_REFRESHED")return;
+  setTimeout(()=>{
+    user=session?.user||null;
+    $("account").textContent=user?"Signed in":"Not signed in";
+    $("signedOut").classList.toggle("hidden",!!user);
+    if(countdown)clearInterval(countdown);
+    init();
+  },0);
+});
+init();
