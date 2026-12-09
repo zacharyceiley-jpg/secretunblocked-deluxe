@@ -1333,6 +1333,8 @@ function loadFromDeluxe(onLoaded) {
               SUPABASE_ANON_KEY !== "YOUR_SUPABASE_ANON_KEY")
     ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"sb-hhszfqpojhmwbmuhdmis-auth-token",storage:window.localStorage}})
     : null;
+  // Share the existing Deluxe auth client with add-on scripts to prevent competing refresh-token clients.
+  window.deluxeSupabase = sb;
 
   let currentUser = null;
   let currentProfile = null;
