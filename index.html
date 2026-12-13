@@ -5793,5 +5793,71 @@ window.openGameDetails=function(id){
 })();
 </script>
 <script src="voting-banner.js"></script>
+<script id="deluxeGamePathRouting">
+(() => {
+  const reserved = new Set(["games","discover","users","community","settings","marketplace","badges","inbox","admin","profile","play","index.html"]);
+  const slugify = value => String(value || "")
+    .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLocaleLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+  const gamePath = game => "/" + encodeURIComponent(slugify(game?.title || "game"));
+  const setPath = path => {
+    if (window.location.pathname !== path) history.pushState({deluxeRoute:true}, "", path);
+  };
+  const originalOpenDetails = window.openGameDetails;
+  if (typeof originalOpenDetails === "function") {
+    window.openGameDetails = function(id) {
+      const game = (window.allPublishedGames || []).find(item => String(item.id) === String(id));
+      if (game) setPath(gamePath(game));
+      return originalOpenDetails.call(this, id);
+    };
+  }
+
+  const originalShowPage = window.showPage;
+  if (typeof originalShowPage === "function") {
+    window.showPage = function(name, ...args) {
+      if (name !== "gameDetail" && name !== "game") {
+        if (location.pathname !== "/") history.pushState({deluxeRoute:true}, "", "/");
+      }
+      return originalShowPage.call(this, name, ...args);
+    };
+  }
+
+  async function resolveCurrentPath() {
+    const raw = location.pathname.split("/").filter(Boolean);
+    if (!raw.length) return;
+    if (raw.length !== 1) return;
+    let requested;
+    try { requested = decodeURIComponent(raw[0]); } catch { return; }
+    const wanted = slugify(requested);
+    if (!wanted || reserved.has(wanted)) return;
+    if (typeof window.loadGames === "function") await window.loadGames();
+    const games = window.allPublishedGames || [];
+    const match = games.find(game => slugify(game.title) === wanted);
+    if (match && typeof window.openGameDetails === "function") {
+      window.openGameDetails(match.id);
+    } else {
+      history.replaceState({deluxeRoute:true}, "", "/");
+      if (typeof originalShowPage === "function") originalShowPage("games");
+      window.showDeluxeToast?.("Game not found", "That game link may be outdated or the game may no longer be published.");
+    }
+  }
+
+  window.addEventListener("load", () => {
+    resolveCurrentPath().catch(error => {
+      console.error("[Deluxe] Could not resolve game URL:", error);
+    });
+  });
+  window.addEventListener("popstate", () => {
+    if (location.pathname === "/") {
+      if (typeof originalShowPage === "function") originalShowPage("games");
+    } else {
+      resolveCurrentPath().catch(error => console.error("[Deluxe] URL navigation failed:", error));
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
