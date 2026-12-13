@@ -5404,6 +5404,8 @@ window.openGameDetails=function(id){
   window.closeGameCollectionDetail=closeGameCollectionDetail;
   window.closeGameCollectionEditor=closeGameCollectionEditor;
   const search=$id("gameSearch");search?.addEventListener("input",()=>window.renderGames(search.value));
+  // Expose the existing catalogue loader so deep-link routing can await it.
+  window.loadGames = loadGames;
   window.addEventListener("load",()=>{window.updateAccountUI?.();window.updateDelubuxBalance?.();refreshSidebar();window.showPage("games");});
   refreshSidebar();
 })();
