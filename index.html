@@ -5808,7 +5808,7 @@ window.openGameDetails=function(id){
   const originalOpenDetails = window.openGameDetails;
   if (typeof originalOpenDetails === "function") {
     window.openGameDetails = function(id) {
-      const game = (window.allPublishedGames || []).find(item => String(item.id) === String(id));
+      const game = (allPublishedGames || []).find(item => String(item.id) === String(id));
       if (game) setPath(gamePath(game));
       return originalOpenDetails.call(this, id);
     };
@@ -5833,7 +5833,7 @@ window.openGameDetails=function(id){
     const wanted = slugify(requested);
     if (!wanted || reserved.has(wanted)) return;
     if (typeof window.loadGames === "function") await window.loadGames();
-    const games = window.allPublishedGames || [];
+    const games = allPublishedGames || [];
     const match = games.find(game => slugify(game.title) === wanted);
     if (match && typeof window.openGameDetails === "function") {
       window.openGameDetails(match.id);
