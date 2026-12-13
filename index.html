@@ -3930,7 +3930,6 @@ function loadFromDeluxe(onLoaded) {
 
   async function openGame(id){
     if (!sb) return;
-    startDeluxeGameLoadingScreen({title:"Loading game"});
     const {data,error} = await sb.from("games").select("id,title,title_image_url,description,thumbnail_url,thumbnail_images,icon_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,profiles(username)").eq("id",id).maybeSingle();
     if (error || !data) { dismissDeluxeGameLoader(); return alert(error?.message || "Game not found."); }
     if (data.status !== "published" && data.creator_id !== currentUser?.id && currentRole !== "admin" && currentRole !== "bugtester") { dismissDeluxeGameLoader(); return alert("This game is not published."); }
@@ -5525,8 +5524,8 @@ window.openGameDetails=function(id){
           chatMarkup +
         '</div>' +
       '</div>';
-    loadPlayableGameFrame(g.game_url);
     startDeluxeGameLoadingScreen(g);
+    loadPlayableGameFrame(g.game_url);
     if(g.chat_enabled){
       $id("gameChatSend").onclick=sendGameMessage;
       $id("gameChatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendGameMessage()});
