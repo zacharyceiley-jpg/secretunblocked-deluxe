@@ -3930,9 +3930,7 @@ function loadFromDeluxe(onLoaded) {
 
   async function openGame(id){
     if (!sb) return;
-    // Show the loader immediately on the Play click, while the game record is fetched.
-    // renderGamePage() replaces this with the game-specific intro once details arrive.
-    startDeluxeGameLoadingScreen({title:"Loading game"});
+    // Wait for the game record so the loading screen can use that game's own artwork.
     const {data,error} = await sb.from("games").select("id,title,title_image_url,description,thumbnail_url,thumbnail_images,icon_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,profiles(username)").eq("id",id).maybeSingle();
     if (error || !data) { dismissDeluxeGameLoader(); return alert(error?.message || "Game not found."); }
     if (data.status !== "published" && data.creator_id !== currentUser?.id && currentRole !== "admin" && currentRole !== "bugtester") { dismissDeluxeGameLoader(); return alert("This game is not published."); }
@@ -3974,7 +3972,8 @@ function loadFromDeluxe(onLoaded) {
     images=Array.isArray(images)?images.map(v=>String(v||"").trim()).filter(validGameUrl):[];
     if(!images.length&&validGameUrl(game?.thumbnail_url||""))images=[game.thumbnail_url];
     const background=images[1]||images[0]||"";
-    const icon=validGameUrl(game?.icon_url||"")?game.icon_url:(validGameUrl(game?.thumbnail_url||"")?game.thumbnail_url:"");
+    const iconCandidates=[game?.icon_url,game?.icon,game?.game_icon_url,game?.title_image_url,game?.thumbnail_url,...images];
+    const icon=iconCandidates.find(value=>validGameUrl(value||""))||"";
     const overlay=document.createElement("div");
     overlay.id="deluxeGameLoadingOverlay";
     // Inline critical layout styles so the intro still appears if a cached stylesheet is stale.
