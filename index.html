@@ -392,6 +392,19 @@ body.light-mode .game-detail-description-card{background:#fff}
 .profile-owned-badges{display:flex;align-items:center;gap:10px;min-height:62px;margin:0 0 22px;padding:10px 14px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.045);overflow-x:auto}.profile-owned-badges[hidden]{display:none}.profile-owned-badges-list{display:flex;align-items:center;gap:9px;min-width:0}.profile-owned-badge{width:38px;height:38px;flex:0 0 38px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,.2);background:var(--panel2)}.profile-owned-badges-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;margin-right:3px}.badge-proof-paste{border:1px dashed #555e70;border-radius:12px;padding:15px;margin:8px 0 12px;background:rgba(255,255,255,.025);color:var(--muted);font-size:13px;line-height:1.5;outline:none}.badge-proof-paste:focus,.badge-proof-paste:hover{border-color:var(--accent);background:rgba(124,92,255,.07)}.badge-proof-preview{display:flex;align-items:center;gap:10px;margin:8px 0 12px}.badge-proof-preview img{width:76px;height:76px;object-fit:contain;border-radius:9px;border:1px solid var(--line);background:#08090d}.badge-proof-preview[hidden]{display:none}.admin-report-list{display:grid;gap:12px}.admin-report-card,.admin-report-empty{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.admin-report-card p{line-height:1.5;margin:9px 0}.admin-report-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.admin-report-top>div{display:flex;align-items:center;gap:9px}.admin-report-top small{color:var(--muted)}.admin-report-details{white-space:pre-wrap;color:var(--muted);padding:10px 12px;background:var(--panel2);border-radius:9px}.admin-report-empty{color:var(--muted);text-align:center;padding:24px}
 
 .admin-user-info-search{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}.admin-user-info-search form{display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap}.admin-user-info-search form label{flex:1;min-width:220px}.admin-user-info-search input{width:100%}.admin-user-info-search .small-note{margin:10px 0 0}.admin-user-info-results{display:grid;gap:12px}.admin-user-info-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.admin-user-info-heading{display:flex;align-items:center;gap:12px}.admin-user-info-heading>div:nth-child(2){min-width:0;flex:1}.admin-user-info-heading h3{margin:0 0 4px}.admin-user-info-heading p{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin:0}.admin-user-info-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:16px}.admin-user-info-stats>div{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px;min-width:0}.admin-user-info-stats small{display:block;color:var(--muted);margin-bottom:5px}.admin-user-info-stats strong{display:block;overflow-wrap:anywhere;font-size:13px}.admin-user-info-top{margin-top:15px}.admin-user-info-top h4{margin:0 0 8px}.admin-user-info-top ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}.admin-user-info-top li{display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--panel2);border-radius:9px}.admin-user-info-top li span:nth-child(2){flex:1}.admin-user-info-top li strong{font-size:12px}.admin-user-info-rank{color:var(--muted);font-weight:700}
+/* Deluxe full-screen game intro */
+#deluxeGameLoadingOverlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(91,75,180,.5),rgba(8,10,17,.97) 70%);background-size:cover;background-position:center;color:#fff;font-family:inherit}
+#deluxeGameLoadingOverlay:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,12,.78),rgba(5,7,12,.38),rgba(5,7,12,.78));pointer-events:none}
+#deluxeGameLoadingOverlay .deluxe-loader-cancel{position:absolute;z-index:2;top:18px;left:18px;width:42px;height:42px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:29px;line-height:1;cursor:pointer}
+#deluxeGameLoadingOverlay .deluxe-loader-content{position:relative;z-index:1;width:min(440px,86vw);display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
+#deluxeGameLoadingOverlay .deluxe-loader-icon{display:block;width:112px;height:112px;object-fit:cover;border-radius:25px;box-shadow:0 12px 55px rgba(0,0,0,.55);animation:deluxeLoaderSpin 2.4s linear infinite}
+#deluxeGameLoadingOverlay .deluxe-loader-fallback{display:grid;place-items:center;font-size:66px;background:rgba(255,255,255,.12)}
+#deluxeGameLoadingOverlay h1{margin:9px 0 0;font-size:clamp(25px,5vw,40px);color:#fff}
+#deluxeGameLoadingOverlay p{margin:0;color:rgba(255,255,255,.84)}
+#deluxeGameLoadingOverlay .deluxe-loader-track{width:100%;height:7px;margin-top:16px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.24)}
+#deluxeGameLoadingOverlay .deluxe-loader-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8065ff,#8bd7ff,#fff);animation:deluxeLoaderProgress 5s linear forwards}
+@keyframes deluxeLoaderSpin{to{transform:rotate(360deg)}}
+@keyframes deluxeLoaderProgress{from{width:0}to{width:100%}}
 </style>
 <style id="deluxeSocialStyles">
 .social-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.5fr);gap:18px;align-items:start}.social-panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;min-width:0}.social-panel h2,.social-panel h3{margin:0 0 12px}.social-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.social-row:last-child{border-bottom:0}.social-row .grow{flex:1;min-width:0}.social-row small,.social-muted{color:var(--muted);font-size:12px}.social-input,.social-select,.social-textarea{width:100%;padding:11px 12px;background:#0b0d11;border:1px solid var(--line);border-radius:9px;color:var(--text);margin:5px 0 10px}.social-textarea{min-height:75px;resize:vertical}.social-feed{display:grid;gap:9px;max-height:440px;overflow:auto;margin:12px 0}.social-post{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:12px}.social-post p{white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0 0;line-height:1.5}.social-channel-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.social-channel-tabs button.active{background:var(--accent);border-color:var(--accent)}.presence-pill{display:inline-flex;align-items:center;gap:5px;color:var(--muted);font-size:12px}.presence-pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#747b88}.presence-pill.online:before{background:#4ade80}.deluxe-toast{position:fixed;top:18px;right:18px;bottom:auto;z-index:2147483647;max-width:min(390px,calc(100vw - 36px));background:#171b24;border:1px solid var(--accent);box-shadow:0 18px 55px #0008;border-radius:14px;padding:15px 17px;pointer-events:auto}.deluxe-toast strong{display:block;margin-bottom:5px}.deluxe-toast p{margin:0;color:var(--muted);line-height:1.45;font-size:14px}.game-player-shell:fullscreen{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;z-index:1}.game-player-shell:fullscreen .game-player-frame{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important}.game-player-shell:fullscreen .deluxe-toast{position:fixed;top:18px;right:18px;bottom:auto;z-index:2147483647}@media(max-width:760px){.social-layout{grid-template-columns:1fr}}
@@ -601,20 +614,6 @@ body{
 #marketplacePage .seasonal-bundle-card::after{content:"";position:absolute;inset:0 0 auto;height:42%;border-radius:inherit;background:linear-gradient(135deg,rgba(255,255,255,.13),transparent 55%);pointer-events:none;z-index:-1}
 #marketplacePage .seasonal-bundle-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--season-accent) 72%,white);box-shadow:inset 0 1px rgba(255,255,255,.23),0 24px 52px rgba(0,0,0,.28)}
 body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradient(145deg,color-mix(in srgb,var(--season-accent) 12%,rgba(255,255,255,.95)),rgba(255,255,255,.88));box-shadow:inset 0 1px white,0 14px 34px rgba(30,40,60,.09)}
-
-/* Deluxe full-screen game intro */
-#deluxeGameLoadingOverlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 35%,rgba(91,75,180,.5),rgba(8,10,17,.97) 70%);background-size:cover;background-position:center;color:#fff;font-family:inherit}
-#deluxeGameLoadingOverlay:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,7,12,.78),rgba(5,7,12,.38),rgba(5,7,12,.78));pointer-events:none}
-#deluxeGameLoadingOverlay .deluxe-loader-cancel{position:absolute;z-index:2;top:18px;left:18px;width:42px;height:42px;border:1px solid rgba(255,255,255,.6);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:29px;line-height:1;cursor:pointer}
-#deluxeGameLoadingOverlay .deluxe-loader-content{position:relative;z-index:1;width:min(440px,86vw);display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center}
-#deluxeGameLoadingOverlay .deluxe-loader-icon{display:block;width:112px;height:112px;object-fit:cover;border-radius:25px;box-shadow:0 12px 55px rgba(0,0,0,.55);animation:deluxeLoaderSpin 2.4s linear infinite}
-#deluxeGameLoadingOverlay .deluxe-loader-fallback{display:grid;place-items:center;font-size:66px;background:rgba(255,255,255,.12)}
-#deluxeGameLoadingOverlay h1{margin:9px 0 0;font-size:clamp(25px,5vw,40px);color:#fff}
-#deluxeGameLoadingOverlay p{margin:0;color:rgba(255,255,255,.84)}
-#deluxeGameLoadingOverlay .deluxe-loader-track{width:100%;height:7px;margin-top:16px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.24)}
-#deluxeGameLoadingOverlay .deluxe-loader-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8065ff,#8bd7ff,#fff);animation:deluxeLoaderProgress 5s linear forwards}
-@keyframes deluxeLoaderSpin{to{transform:rotate(360deg)}}
-@keyframes deluxeLoaderProgress{from{width:0}to{width:100%}}
 </style>
 </head>
 <body>
@@ -738,9 +737,9 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
       <div class="page-title">
         <p class="eyebrow">PERSONALISATION</p><h1>Settings</h1>
         <p>Manage your account-synced exclusive themes.</p>
-      </div>
       <div class="section-heading" style="margin-top:0"><div><p class="eyebrow">GAME EXPERIENCE</p><h2>Game loading screen</h2></div></div>
       <article class="exclusive-theme-card" style="margin-bottom:28px"><div class="exclusive-theme-body"><h3>Animated game intro</h3><p>Show a full-screen five-second intro while the game loads behind it. The game keeps running, and the × button dismisses the intro instantly. This does not enter fullscreen mode.</p><label style="display:flex;align-items:center;gap:10px"><input id="deluxeGameLoaderToggle" type="checkbox" checked onchange="saveDeluxeGameLoaderSetting(this.checked)"> Enable animated loading screen</label><div class="theme-message" id="deluxeGameLoaderStatus">Enabled on this device.</div></div></article>
+      </div>
       <div class="section-heading" style="margin-top:0"><div><p class="eyebrow">AGE PREFERENCE</p><h2>Your age setting</h2></div></div>
       <article class="exclusive-theme-card" style="margin-bottom:28px">
         <div class="exclusive-theme-body">
@@ -3930,8 +3929,6 @@ function loadFromDeluxe(onLoaded) {
 
   async function openGame(id){
     if (!sb) return;
-    // Show the loader immediately on the Play click, while the game record is fetched.
-    // renderGamePage() replaces this with the game-specific intro once details arrive.
     startDeluxeGameLoadingScreen({title:"Loading game"});
     const {data,error} = await sb.from("games").select("id,title,title_image_url,description,thumbnail_url,thumbnail_images,icon_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,profiles(username)").eq("id",id).maybeSingle();
     if (error || !data) { dismissDeluxeGameLoader(); return alert(error?.message || "Game not found."); }
@@ -4004,7 +4001,7 @@ function loadFromDeluxe(onLoaded) {
     deluxeGameLoaderTimer=setTimeout(()=>{deluxeGameLoaderTimer=null;overlay.remove();},5000);
   }
   function leaveGame(){
-dismissDeluxeGameLoader();
+    dismissDeluxeGameLoader();
 flushDeluxePlayTracking();
     deluxePlayTrackingId = null;
     deluxePlayTrackingStarted = 0;
@@ -4077,7 +4074,7 @@ flushDeluxePlayTracking();
     $("gamePlayerRoot").innerHTML = `
       <div class="game-player-top">
         <div><div class="game-player-title">${escapeHtml(g.title)}</div><div class="game-player-meta">Created by ${escapeHtml(g.profiles?.username || "Unknown")}</div></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="secondary game-camera-button" type="button" onclick="copyGameScreenshot()" title="Capture and copy a screenshot" aria-label="Capture and copy a screenshot">📷 Screenshot</button><button class="secondary" type="button" onclick="leaveGame()">← Leave Game</button><button class="secondary" onclick="openGameMenu()">☰ Menu</button></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="secondary game-camera-button" type="button" onclick="copyGameScreenshot()" title="Capture and copy a screenshot" aria-label="Capture and copy a screenshot">📷 Screenshot</button><button class="secondary" onclick="openGameMenu()">☰ Menu</button></div>
       </div>
       <div class="game-player-shell">
         <iframe id="activeGameFrame" class="game-player-frame" src="about:blank" title="${escapeHtml(g.title)}" allow="fullscreen; gamepad; autoplay" allowfullscreen sandbox="allow-scripts allow-forms allow-popups allow-pointer-lock allow-downloads" loading="eager"></iframe>
@@ -4096,8 +4093,6 @@ flushDeluxePlayTracking();
         </div>
       </div>
       ${g.chat_enabled ? `<div id="gameChatPanel" class="game-chat-panel"><div class="game-chat-head"><h3>💬 ${escapeHtml(g.title)} Chat</h3><span class="admin-status">Resets daily at 12:00 AM Australia time</span></div><div id="gameChatBox" class="game-chat-box"><div class="loading">Loading chat…</div></div><div class="game-chat-input"><input id="gameChatInput" maxlength="1000" placeholder="Message this game's chat…"><button class="primary" id="gameChatSend">Send</button></div></div>` : `<div class="game-chat-panel"><div class="game-chat-disabled">💬 Chat is disabled for this game.</div></div>`}`;
-    // Show the intro immediately, then start the embedded game underneath it.
-    startDeluxeGameLoadingScreen(g);
     loadPlayableGameFrame(g.game_url);
     if (g.chat_enabled) {
       $("gameChatSend").onclick=sendGameMessage;
@@ -5462,29 +5457,18 @@ window.loadCommunity=async function(){if(oldLoadCommunity)await oldLoadCommunity
   }
   window.renderLibraryCard=function(g){
      const title=escapeHtml(g.title||"Untitled Game");
-     // Accept both the current array field and older comma-separated/JSON records.
      let rawImages=g.thumbnail_images;
-     if(typeof rawImages==="string"){
-       try{rawImages=JSON.parse(rawImages)}catch(_){rawImages=rawImages.split(",")}
-     }
-     if(rawImages&& !Array.isArray(rawImages) && typeof rawImages==="object") rawImages=Object.values(rawImages);
-     const images=(Array.isArray(rawImages)?rawImages:[]).map(v=>{
-       if(v&&typeof v==="object")v=v.url||v.src||v.image_url||"";
-       return String(v||"").trim();
-     }).filter(validGameUrl).slice(0,10);
-     if(validGameUrl(g.thumbnail_url||"")&&!images.includes(g.thumbnail_url)) images.unshift(g.thumbnail_url);
-     // Older games often used the title artwork as their icon before icon_url existed.
-     const iconCandidates=[g.icon_url,g.icon,g.title_image_url];
-     const iconUrl=iconCandidates.find(v=>validGameUrl(v||""))||"";
+     if(typeof rawImages==="string"){try{rawImages=JSON.parse(rawImages)}catch(_){rawImages=rawImages.split(",")}}
+     const images=(Array.isArray(rawImages)?rawImages:[]).map(v=>String(v||"").trim()).filter(validGameUrl).slice(0,10);
+     if(!images.length&&validGameUrl(g.thumbnail_url||""))images.push(g.thumbnail_url);
+     const iconUrl=validGameUrl(g.icon_url||g.icon||"")?(g.icon_url||g.icon):"";
      const primaryImage=iconUrl||images[0]||"";
-     const thumb=primaryImage
-       ? '<img src="'+escapeHtml(primaryImage)+'" data-icon-src="'+escapeHtml(primaryImage)+'" alt="'+title+' game artwork" loading="lazy" onerror="this.onerror=null;this.closest(\\'.game-thumb\\').classList.add(\\'image-failed\\');this.remove()">'
-       : "🎮";
+     const thumb=primaryImage?'<img src="'+escapeHtml(primaryImage)+'" data-icon-src="'+escapeHtml(primaryImage)+'" alt="'+title+' icon" loading="lazy" onerror="this.onerror=null;this.closest(\'.game-thumb\').classList.add(\'image-failed\');this.remove()">':"🎮";
      const imageData=escapeHtml(JSON.stringify(images));
      const rating=Number(g.average_rating||g.rating||0);
      const tagMarkup=getGameGenres(g).slice(0,3).map(t=>'<span class="game-tag">'+escapeHtml(t)+'</span>').join("");
-     const controls=images.length>1?'<div class="game-thumbnail-controls"><button type="button" aria-label="Previous thumbnail" onclick="event.stopPropagation();cycleGameThumbnail(this.closest(\\'.game-card\\'),-1)">‹</button><button type="button" aria-label="Next thumbnail" onclick="event.stopPropagation();cycleGameThumbnail(this.closest(\\'.game-card\\'),1)">›</button></div>':"";
-     return '<article class="game-card '+(images.length>1?'has-thumbnail-gallery':'')+'" data-thumbnails="'+imageData+'" data-thumbnail-index="0" onmouseenter="startGameThumbnailCycle(this)" onmouseleave="stopGameThumbnailCycle(this)" tabindex="0" role="button" aria-label="View '+title+'" onclick="openGameDetails(\\''+g.id+'\\')" onkeydown="if(event.key===\\'Enter\\'||event.key===\\' \\'){event.preventDefault();openGameDetails(\\''+g.id+'\\')}"><div class="game-thumb">'+thumb+controls+'</div><div class="game-card-body"><div class="game-title">'+title+'</div><div class="game-card-tags">'+tagMarkup+'</div><div class="game-card-rating">'+(rating>0?'★ '+rating.toFixed(1):'☆ Not rated')+'</div></div></article>';
+     const controls=images.length>1?'<div class="game-thumbnail-controls"><button type="button" aria-label="Previous thumbnail" onclick="event.stopPropagation();cycleGameThumbnail(this.closest(\'.game-card\'),-1)">‹</button><button type="button" aria-label="Next thumbnail" onclick="event.stopPropagation();cycleGameThumbnail(this.closest(\'.game-card\'),1)">›</button></div>':"";
+     return '<article class="game-card '+(images.length>1?'has-thumbnail-gallery':'')+'" data-thumbnails="'+imageData+'" data-thumbnail-index="0" onmouseenter="startGameThumbnailCycle(this)" onmouseleave="stopGameThumbnailCycle(this)" tabindex="0" role="button" aria-label="View '+title+'" onclick="openGameDetails(\''+g.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openGameDetails(\''+g.id+'\')}"><div class="game-thumb">'+thumb+controls+'</div><div class="game-card-body"><div class="game-title">'+title+'</div><div class="game-card-tags">'+tagMarkup+'</div><div class="game-card-rating">'+(rating>0?'★ '+rating.toFixed(1):'☆ Not rated')+'</div></div></article>';
    };window.cycleGameThumbnail=function(card,delta){if(!card)return;let images=[];try{images=JSON.parse(card.dataset.thumbnails||"[]")}catch(_){}if(!images.length)return;const next=(Number(card.dataset.thumbnailIndex||0)+delta+images.length)%images.length;card.dataset.thumbnailIndex=String(next);const img=card.querySelector(".game-thumb img");if(img)img.src=images[next];};
    window.startGameThumbnailCycle=function(card){if(!card)return;window.stopGameThumbnailCycle(card);let images=[];try{images=JSON.parse(card.dataset.thumbnails||"[]")}catch(_){}const img=card.querySelector(".game-thumb img");if(images.length&&img){card.dataset.thumbnailIndex="0";img.src=images[0];img.alt="Game thumbnail";}if(images.length>1)card._thumbnailCycle=setInterval(()=>window.cycleGameThumbnail(card,1),1700);};
    window.stopGameThumbnailCycle=function(card){if(!card)return;if(card._thumbnailCycle){clearInterval(card._thumbnailCycle);card._thumbnailCycle=null;}const img=card.querySelector(".game-thumb img");if(img&&img.dataset.iconSrc){img.src=img.dataset.iconSrc;img.alt="Game icon";}card.dataset.thumbnailIndex="0";};
@@ -5541,6 +5525,7 @@ window.openGameDetails=function(id){
         '</div>' +
       '</div>';
     loadPlayableGameFrame(g.game_url);
+    startDeluxeGameLoadingScreen(g);
     if(g.chat_enabled){
       $id("gameChatSend").onclick=sendGameMessage;
       $id("gameChatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendGameMessage()});
