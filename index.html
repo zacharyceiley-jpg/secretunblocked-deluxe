@@ -5816,7 +5816,7 @@ window.openGameDetails=function(id){
 <script id="deluxeGamePathRouting">
 (() => {
   const initialPath = location.pathname;
-  const isPagesProjectPath = () => location.hostname === "zacharyceiley-jpg.github.io" && location.pathname.replace(/\\/+$/, "") === "/secretunblockeddeluxe";
+  const isPagesProjectPath = () => location.hostname === "zacharyceiley-jpg.github.io" && location.pathname.replace(/\/+$/, "") === "/secretunblockeddeluxe";
   const reserved = new Set(["games","discover","users","community","settings","marketplace","badges","inbox","admin","profile","play","index.html"]);
   const slugify = value => String(value || "")
     .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
