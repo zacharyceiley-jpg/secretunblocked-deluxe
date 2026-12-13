@@ -1930,6 +1930,23 @@ function loadFromDeluxe(onLoaded) {
     window.__deluxeToastTimer = setTimeout(() => toast.classList.add("hidden"), 4200);
   };
 
+  async function copyGameShareLink() {
+    if (!currentGame?.id) {
+      window.showDeluxeToast("Share link unavailable", "Open a game first, then try sharing again.");
+      return;
+    }
+    const shareUrl = "https://zacharyceiley-jpg.github.io/secretunblockeddeluxe/?game=" + encodeURIComponent(currentGame.id);
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable in this browser.");
+      await navigator.clipboard.writeText(shareUrl);
+      window.showDeluxeToast("Share link copied", "The backup Pages link for " + (currentGame.title || "this game") + " is ready to paste.");
+    } catch (error) {
+      console.error("Game share link copy failed:", error);
+      window.showDeluxeToast("Could not copy link", "Your browser blocked clipboard access. Check site permissions and try again.");
+    }
+  }
+  window.copyGameShareLink = copyGameShareLink;
+
   async function copyGameScreenshot() {
     if (!currentGame) {
       window.showDeluxeToast("Screenshot unavailable", "This game window cannot be captured here.");
@@ -5366,6 +5383,7 @@ window.openGameDetails=function(id){
           '<button class="game-player-control" type="button" onclick="document.getElementById(&quot;gameChatOverlay&quot;).classList.toggle(&quot;hidden&quot;)" aria-label="Chat" title="Chat">💬</button>' +
           '<button class="game-player-control" type="button" onclick="leaveGame()" aria-label="Exit game" title="Exit game">↩</button>' +
           '<button class="game-player-control" type="button" onclick="copyGameScreenshot()" aria-label="Screenshot" title="Screenshot">📷</button>' +
+          '<button class="game-player-control" type="button" onclick="copyGameShareLink()" aria-label="Share game" title="Copy share link"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.6 10.7 6.8-4.4M8.6 13.3l6.8 4.4"></path></svg></button>' +
         '</div>' +
         '<div class="game-player-shell">' +
           '<iframe id="activeGameFrame" class="game-player-frame" src="about:blank" title="' + escapeHtml(g.title) + '" allow="fullscreen; gamepad; autoplay" allowfullscreen sandbox="allow-scripts allow-forms allow-popups allow-pointer-lock allow-downloads" loading="eager"></iframe>' +
@@ -5798,6 +5816,8 @@ window.openGameDetails=function(id){
 <script id="deluxeGamePathRouting">
 (() => {
   const initialPath = location.pathname;
+  const initialGameId = new URLSearchParams(location.search).get("game");
+  const isPagesProjectPath = () => location.hostname === "zacharyceiley-jpg.github.io" && location.pathname.replace(/\\/+$/, "") === "/secretunblockeddeluxe";
   const reserved = new Set(["games","discover","users","community","settings","marketplace","badges","inbox","admin","profile","play","index.html"]);
   const slugify = value => String(value || "")
     .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
@@ -5821,13 +5841,29 @@ window.openGameDetails=function(id){
   if (typeof originalShowPage === "function") {
     window.showPage = function(name, ...args) {
       if (name !== "gameDetail" && name !== "game") {
-        if (location.pathname !== "/") history.pushState({deluxeRoute:true}, "", "/");
+        if (isPagesProjectPath()) {
+          if (location.search) history.replaceState({deluxeRoute:true}, "", location.pathname);
+        } else if (location.pathname !== "/") history.pushState({deluxeRoute:true}, "", "/");
       }
       return originalShowPage.call(this, name, ...args);
     };
   }
 
   async function resolveCurrentPath(pathname = location.pathname) {
+    const requestedGameId = new URLSearchParams(location.search).get("game");
+    if (requestedGameId) {
+      if (typeof window.loadGames === "function") await window.loadGames();
+      const matchById = (allPublishedGames || []).find(game => String(game.id) === String(requestedGameId));
+      if (matchById && typeof originalOpenDetails === "function") {
+        originalOpenDetails.call(window, matchById.id);
+      } else {
+        history.replaceState({deluxeRoute:true}, "", location.pathname);
+        if (typeof originalShowPage === "function") originalShowPage("games");
+        window.showDeluxeToast?.("Game not found", "That shared game may no longer be published.");
+      }
+      return;
+    }
+    if (isPagesProjectPath()) return;
     const raw = pathname.split("/").filter(Boolean);
     if (!raw.length) return;
     if (raw.length !== 1) return;
@@ -5853,7 +5889,9 @@ window.openGameDetails=function(id){
     });
   });
   window.addEventListener("popstate", () => {
-    if (location.pathname === "/") {
+    if (new URLSearchParams(location.search).get("game")) {
+      resolveCurrentPath().catch(error => console.error("[Deluxe] URL navigation failed:", error));
+    } else if (isPagesProjectPath() || location.pathname === "/") {
       if (typeof originalShowPage === "function") originalShowPage("games");
     } else {
       resolveCurrentPath().catch(error => console.error("[Deluxe] URL navigation failed:", error));
