@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <base href="/secretunblocked-deluxe/">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111318">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1996,7 +1997,8 @@ function loadFromDeluxe(onLoaded) {
       window.showDeluxeToast("Share link unavailable", "Open a game first, then try sharing again.");
       return;
     }
-    const shareUrl = "https://zacharyceiley-jpg.github.io/secretunblocked-deluxe/?game=" + encodeURIComponent(currentGame.id);
+    const gameSlug = String(currentGame.title || "game").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const shareUrl = "https://zacharyceiley-jpg.github.io/secretunblocked-deluxe/" + encodeURIComponent(gameSlug || "game");
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable in this browser.");
       await navigator.clipboard.writeText(shareUrl);
@@ -5874,24 +5876,100 @@ window.openGameDetails=function(id){
 })();
 </script>
 <script src="voting-banner.js"></script>
-<script id="deluxeGameShareQuery">
+<script id="deluxeGamePathRouting">
 (() => {
-  // Shared game links use a simple query parameter. Do not rewrite the
-  // address bar or create title-based URL paths.
-  window.addEventListener("load", async () => {
-    const gameId = new URLSearchParams(window.location.search).get("game");
-    if (!gameId) return;
-    try {
+  const initialPath = location.pathname;
+  const pagesHost = location.hostname === "zacharyceiley-jpg.github.io";
+  const projectBase = pagesHost ? "/secretunblocked-deluxe" : "";
+  const normalizePath = path => path.replace(/\/+$/, "") || "/";
+  const isProjectHome = path => pagesHost && normalizePath(path) === projectBase;
+  const reserved = new Set(["games","discover","users","community","settings","marketplace","badges","inbox","admin","profile","play","index.html"]);
+  const slugify = value => String(value || "")
+    .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .toLocaleLowerCase().trim()
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+
+  const gamePath = game => projectBase + "/" + encodeURIComponent(slugify(game?.title || "game"));
+  const homePath = () => projectBase ? projectBase + "/" : "/";
+  const setPath = path => {
+    if (location.pathname !== path) history.pushState({deluxeRoute:true}, "", path);
+  };
+  const originalOpenDetails = window.openGameDetails;
+  if (typeof originalOpenDetails === "function") {
+    window.openGameDetails = function(id) {
+      const game = (allPublishedGames || []).find(item => String(item.id) === String(id));
+      if (game) setPath(gamePath(game));
+      return originalOpenDetails.call(this, id);
+    };
+  }
+
+  const originalShowPage = window.showPage;
+  if (typeof originalShowPage === "function") {
+    window.showPage = function(name, ...args) {
+      if (name !== "gameDetail" && name !== "game") {
+        if (pagesHost) {
+          if (location.pathname !== homePath() || location.search) history.replaceState({deluxeRoute:true}, "", homePath());
+        } else if (location.pathname !== "/") {
+          history.pushState({deluxeRoute:true}, "", "/");
+        }
+      }
+      return originalShowPage.call(this, name, ...args);
+    };
+  }
+
+  async function resolveCurrentPath(pathname = location.pathname) {
+    const requestedGameId = new URLSearchParams(location.search).get("game");
+    if (requestedGameId) {
       if (typeof window.loadGames === "function") await window.loadGames();
-      const games = Array.isArray(window.allPublishedGames) ? window.allPublishedGames : [];
-      const game = games.find(item => String(item.id) === String(gameId));
-      if (game && typeof window.openGameDetails === "function") {
-        window.openGameDetails(game.id);
+      const matchById = (allPublishedGames || []).find(game => String(game.id) === String(requestedGameId));
+      if (matchById && typeof originalOpenDetails === "function") {
+        originalOpenDetails.call(window, matchById.id);
       } else {
+        history.replaceState({deluxeRoute:true}, "", homePath());
+        if (typeof originalShowPage === "function") originalShowPage("games");
         window.showDeluxeToast?.("Game not found", "That shared game may no longer be published.");
       }
-    } catch (error) {
-      console.error("[Deluxe] Could not open shared game:", error);
+      return;
+    }
+
+    let routePath = pathname;
+    if (pagesHost) {
+      const normalized = normalizePath(pathname);
+      if (normalized === projectBase) return;
+      if (!normalized.startsWith(projectBase + "/")) return;
+      routePath = normalized.slice(projectBase.length);
+    }
+
+    const raw = routePath.split("/").filter(Boolean);
+    if (!raw.length || raw.length !== 1) return;
+    let requested;
+    try { requested = decodeURIComponent(raw[0]); } catch { return; }
+    const wanted = slugify(requested);
+    if (!wanted || reserved.has(wanted)) return;
+    if (typeof window.loadGames === "function") await window.loadGames();
+    const games = allPublishedGames || [];
+    const match = games.find(game => slugify(game.title) === wanted);
+    if (match && typeof originalOpenDetails === "function") {
+      originalOpenDetails.call(window, match.id);
+    } else {
+      history.replaceState({deluxeRoute:true}, "", homePath());
+      if (typeof originalShowPage === "function") originalShowPage("games");
+      window.showDeluxeToast?.("Game not found", "That game link may be outdated or the game may no longer be published.");
+    }
+  }
+
+  window.addEventListener("load", () => {
+    resolveCurrentPath(initialPath).catch(error => {
+      console.error("[Deluxe] Could not resolve game URL:", error);
+    });
+  });
+  window.addEventListener("popstate", () => {
+    if (new URLSearchParams(location.search).get("game")) {
+      resolveCurrentPath().catch(error => console.error("[Deluxe] URL navigation failed:", error));
+    } else if (isProjectHome(location.pathname) || (!pagesHost && location.pathname === "/")) {
+      if (typeof originalShowPage === "function") originalShowPage("games");
+    } else {
+      resolveCurrentPath().catch(error => console.error("[Deluxe] URL navigation failed:", error));
     }
   });
 })();
