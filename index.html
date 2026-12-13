@@ -3959,16 +3959,42 @@ if (!sb) return;
   function isDeluxeGameLoaderEnabled(){try{return localStorage.getItem("deluxeGameLoaderEnabled")!=="false";}catch{return true;}}
   function saveDeluxeGameLoaderSetting(enabled){try{localStorage.setItem("deluxeGameLoaderEnabled",enabled?"true":"false");}catch{}const status=$("deluxeGameLoaderStatus");if(status)status.textContent=enabled?"Enabled on this device.":"Disabled on this device."; }
   function dismissDeluxeGameLoader(){if(deluxeGameLoaderTimer){clearTimeout(deluxeGameLoaderTimer);deluxeGameLoaderTimer=null;}document.getElementById("deluxeGameLoadingOverlay")?.remove();}
+  // Expose the close action explicitly for the overlay's button.
+  window.dismissDeluxeGameLoader=dismissDeluxeGameLoader;
   function startDeluxeGameLoadingScreen(game){
-    dismissDeluxeGameLoader();if(!isDeluxeGameLoaderEnabled())return;
-    let images=game?.thumbnail_images;if(typeof images==="string"){try{images=JSON.parse(images);}catch{images=images.split(",");}}
+    dismissDeluxeGameLoader();
+    if(!isDeluxeGameLoaderEnabled())return;
+    let images=game?.thumbnail_images;
+    if(typeof images==="string"){try{images=JSON.parse(images);}catch{images=images.split(",");}}
     images=Array.isArray(images)?images.map(v=>String(v||"").trim()).filter(validGameUrl):[];
     if(!images.length&&validGameUrl(game?.thumbnail_url||""))images=[game.thumbnail_url];
-    const background=images[1]||images[0]||"";const icon=validGameUrl(game?.icon_url||"")?game.icon_url:(validGameUrl(game?.thumbnail_url||"")?game.thumbnail_url:"");
-    const overlay=document.createElement("div");overlay.id="deluxeGameLoadingOverlay";
-    overlay.innerHTML='<button class="deluxe-loader-cancel" type="button" aria-label="Cancel loading screen" onclick="dismissDeluxeGameLoader()">×</button><div class="deluxe-loader-content">' +(icon?'<img class="deluxe-loader-icon" src="'+escapeHtml(icon)+'" alt="">':'<div class="deluxe-loader-icon deluxe-loader-fallback">🎮</div>')+'<h1>'+escapeHtml(game?.title||"Loading game")+'</h1><p>Getting your game ready…</p><div class="deluxe-loader-track"><span></span></div></div>';
+    const background=images[1]||images[0]||"";
+    const icon=validGameUrl(game?.icon_url||"")?game.icon_url:(validGameUrl(game?.thumbnail_url||"")?game.thumbnail_url:"");
+    const overlay=document.createElement("div");
+    overlay.id="deluxeGameLoadingOverlay";
+    // Inline critical layout styles so the intro still appears if a cached stylesheet is stale.
+    overlay.style.cssText="position:fixed!important;inset:0!important;z-index:2147483647!important;display:grid!important;place-items:center!important;overflow:hidden!important;background-color:#090b13!important;background-image:radial-gradient(circle at 50% 35%,rgba(91,75,180,.5),rgba(8,10,17,.97) 70%)!important;background-size:cover!important;background-position:center!important;color:#fff!important;font-family:inherit!important;";
+    const cancel=document.createElement("button");
+    cancel.type="button";cancel.className="deluxe-loader-cancel";cancel.textContent="×";
+    cancel.setAttribute("aria-label","Cancel loading screen");
+    cancel.style.cssText="position:absolute;z-index:2;top:18px;left:18px;width:42px;height:42px;border:1px solid rgba(255,255,255,.65);border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:29px;line-height:1;cursor:pointer";
+    cancel.addEventListener("click",dismissDeluxeGameLoader);
+    const content=document.createElement("div");
+    content.className="deluxe-loader-content";
+    content.style.cssText="position:relative;z-index:1;width:min(440px,86vw);display:flex;flex-direction:column;align-items:center;gap:13px;text-align:center";
+    let image;
+    if(icon){image=document.createElement("img");image.src=icon;image.alt="";}
+    else{image=document.createElement("div");image.textContent="🎮";}
+    image.className="deluxe-loader-icon";
+    image.style.cssText="display:grid;place-items:center;width:112px;height:112px;object-fit:cover;border-radius:25px;box-shadow:0 12px 55px rgba(0,0,0,.55);animation:deluxeLoaderSpin 2.4s linear infinite;font-size:66px;background:rgba(255,255,255,.12)";
+    const heading=document.createElement("h1");heading.textContent=game?.title||"Loading game";heading.style.cssText="margin:9px 0 0;font-size:clamp(25px,5vw,40px);color:#fff";
+    const subtitle=document.createElement("p");subtitle.textContent="Getting your game ready…";subtitle.style.cssText="margin:0;color:rgba(255,255,255,.84)";
+    const track=document.createElement("div");track.style.cssText="width:100%;height:7px;margin-top:16px;overflow:hidden;border-radius:20px;background:rgba(255,255,255,.24)";
+    const progress=document.createElement("span");progress.style.cssText="display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8065ff,#8bd7ff,#fff);animation:deluxeLoaderProgress 5s linear forwards";
+    track.appendChild(progress);content.append(image,heading,subtitle,track);overlay.append(cancel,content);
     if(background)overlay.style.backgroundImage='linear-gradient(135deg,rgba(7,9,15,.82),rgba(12,14,22,.86)),url("'+background.replace(/["\\]/g,"")+'")';
-    document.body.appendChild(overlay);deluxeGameLoaderTimer=setTimeout(()=>{deluxeGameLoaderTimer=null;overlay.remove();},5000);
+    document.body.appendChild(overlay);
+    deluxeGameLoaderTimer=setTimeout(()=>{deluxeGameLoaderTimer=null;overlay.remove();},5000);
   }
   function leaveGame(){
 dismissDeluxeGameLoader();
@@ -4063,8 +4089,9 @@ flushDeluxePlayTracking();
         </div>
       </div>
       ${g.chat_enabled ? `<div id="gameChatPanel" class="game-chat-panel"><div class="game-chat-head"><h3>💬 ${escapeHtml(g.title)} Chat</h3><span class="admin-status">Resets daily at 12:00 AM Australia time</span></div><div id="gameChatBox" class="game-chat-box"><div class="loading">Loading chat…</div></div><div class="game-chat-input"><input id="gameChatInput" maxlength="1000" placeholder="Message this game's chat…"><button class="primary" id="gameChatSend">Send</button></div></div>` : `<div class="game-chat-panel"><div class="game-chat-disabled">💬 Chat is disabled for this game.</div></div>`}`;
-    loadPlayableGameFrame(g.game_url);
+    // Show the intro immediately, then start the embedded game underneath it.
     startDeluxeGameLoadingScreen(g);
+    loadPlayableGameFrame(g.game_url);
     if (g.chat_enabled) {
       $("gameChatSend").onclick=sendGameMessage;
       $("gameChatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendGameMessage()});
