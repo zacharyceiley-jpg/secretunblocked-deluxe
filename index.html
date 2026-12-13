@@ -5795,6 +5795,7 @@ window.openGameDetails=function(id){
 <script src="voting-banner.js"></script>
 <script id="deluxeGamePathRouting">
 (() => {
+  const initialPath = location.pathname;
   const reserved = new Set(["games","discover","users","community","settings","marketplace","badges","inbox","admin","profile","play","index.html"]);
   const slugify = value => String(value || "")
     .normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
@@ -5824,8 +5825,8 @@ window.openGameDetails=function(id){
     };
   }
 
-  async function resolveCurrentPath() {
-    const raw = location.pathname.split("/").filter(Boolean);
+  async function resolveCurrentPath(pathname = location.pathname) {
+    const raw = pathname.split("/").filter(Boolean);
     if (!raw.length) return;
     if (raw.length !== 1) return;
     let requested;
@@ -5845,7 +5846,7 @@ window.openGameDetails=function(id){
   }
 
   window.addEventListener("load", () => {
-    resolveCurrentPath().catch(error => {
+    resolveCurrentPath(initialPath).catch(error => {
       console.error("[Deluxe] Could not resolve game URL:", error);
     });
   });
