@@ -3958,6 +3958,8 @@ if (!sb) return;
   let deluxeGameLoaderTimer=null;
   function isDeluxeGameLoaderEnabled(){try{return localStorage.getItem("deluxeGameLoaderEnabled")!=="false";}catch{return true;}}
   function saveDeluxeGameLoaderSetting(enabled){try{localStorage.setItem("deluxeGameLoaderEnabled",enabled?"true":"false");}catch{}const status=$("deluxeGameLoaderStatus");if(status)status.textContent=enabled?"Enabled on this device.":"Disabled on this device."; }
+  function syncDeluxeGameLoaderSetting(){const toggle=$("deluxeGameLoaderToggle");if(toggle)toggle.checked=isDeluxeGameLoaderEnabled();const status=$("deluxeGameLoaderStatus");if(status)status.textContent=isDeluxeGameLoaderEnabled()?"Enabled on this device.":"Disabled on this device.";}
+  document.addEventListener("DOMContentLoaded",syncDeluxeGameLoaderSetting);
   function dismissDeluxeGameLoader(){if(deluxeGameLoaderTimer){clearTimeout(deluxeGameLoaderTimer);deluxeGameLoaderTimer=null;}document.getElementById("deluxeGameLoadingOverlay")?.remove();}
   // Expose the close action explicitly for the overlay's button.
   window.dismissDeluxeGameLoader=dismissDeluxeGameLoader;
@@ -3993,7 +3995,9 @@ if (!sb) return;
     const progress=document.createElement("span");progress.style.cssText="display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8065ff,#8bd7ff,#fff);animation:deluxeLoaderProgress 5s linear forwards";
     track.appendChild(progress);content.append(image,heading,subtitle,track);overlay.append(cancel,content);
     if(background)overlay.style.backgroundImage='linear-gradient(135deg,rgba(7,9,15,.82),rgba(12,14,22,.86)),url("'+background.replace(/["\\]/g,"")+'")';
-    document.body.appendChild(overlay);
+    document.documentElement.appendChild(overlay);
+    // Keep the overlay outside the app/body stacking contexts so it reliably
+    // covers the entire viewport even while Game Lock Mode is active.
     deluxeGameLoaderTimer=setTimeout(()=>{deluxeGameLoaderTimer=null;overlay.remove();},5000);
   }
   function leaveGame(){
