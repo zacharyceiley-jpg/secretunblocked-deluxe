@@ -4075,7 +4075,7 @@ flushDeluxePlayTracking();
     $("gamePlayerRoot").innerHTML = `
       <div class="game-player-top">
         <div><div class="game-player-title">${escapeHtml(g.title)}</div><div class="game-player-meta">Created by ${escapeHtml(g.profiles?.username || "Unknown")}</div></div>
-        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="secondary game-camera-button" type="button" onclick="copyGameScreenshot()" title="Capture and copy a screenshot" aria-label="Capture and copy a screenshot">📷 Screenshot</button><button class="secondary" onclick="openGameMenu()">☰ Menu</button></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="secondary game-camera-button" type="button" onclick="copyGameScreenshot()" title="Capture and copy a screenshot" aria-label="Capture and copy a screenshot">📷 Screenshot</button><button class="secondary" type="button" onclick="leaveGame()">← Leave Game</button><button class="secondary" onclick="openGameMenu()">☰ Menu</button></div>
       </div>
       <div class="game-player-shell">
         <iframe id="activeGameFrame" class="game-player-frame" src="about:blank" title="${escapeHtml(g.title)}" allow="fullscreen; gamepad; autoplay" allowfullscreen sandbox="allow-scripts allow-forms allow-popups allow-pointer-lock allow-downloads" loading="eager"></iframe>
