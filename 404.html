@@ -725,6 +725,8 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
         <p class="eyebrow">PERSONALISATION</p><h1>Settings</h1>
         <p>Manage your account-synced exclusive themes.</p>
       </div>
+      <div class="section-heading" style="margin-top:0"><div><p class="eyebrow">GAME EXPERIENCE</p><h2>Game loading screen</h2></div></div>
+      <article class="exclusive-theme-card" style="margin-bottom:28px"><div class="exclusive-theme-body"><h3>Animated game intro</h3><p>Show a full-screen five-second intro while the game loads behind it. The game keeps running, and the × button dismisses the intro instantly. This does not enter fullscreen mode.</p><label style="display:flex;align-items:center;gap:10px"><input id="deluxeGameLoaderToggle" type="checkbox" checked onchange="saveDeluxeGameLoaderSetting(this.checked)"> Enable animated loading screen</label><div class="theme-message" id="deluxeGameLoaderStatus">Enabled on this device.</div></div></article>
       <div class="section-heading" style="margin-top:0"><div><p class="eyebrow">AGE PREFERENCE</p><h2>Your age setting</h2></div></div>
       <article class="exclusive-theme-card" style="margin-bottom:28px">
         <div class="exclusive-theme-body">
@@ -3131,6 +3133,10 @@ function loadFromDeluxe(onLoaded) {
       </article>`;
   }
 
+  const DELUXE_FAVOURITES_KEY="deluxeFavouritesV1";
+  function getDeluxeFavourites(){const value=readDeluxeStore(DELUXE_FAVOURITES_KEY+":"+(currentUser?.id||"guest"),[]);return Array.isArray(value)?value.map(String):[];}
+  function isDeluxeFavourite(id){return getDeluxeFavourites().includes(String(id));}
+  function toggleDeluxeFavourite(id){const key=DELUXE_FAVOURITES_KEY+":"+(currentUser?.id||"guest");const values=getDeluxeFavourites();const next=values.includes(String(id))?values.filter(v=>v!==String(id)):[...values,String(id)];try{localStorage.setItem(key,JSON.stringify(next));}catch{}renderGames($("gameSearch")?.value||"");}
   function renderGames(filter=""){
     const q = String(filter || "").trim().toLocaleLowerCase();
     const publicGames = allPublishedGames.filter(g => {
@@ -3166,6 +3172,8 @@ function loadFromDeluxe(onLoaded) {
     const fallbackPicks = publicGames.filter(g => !recentIds.has(g.id) && !recommended.some(p => p.id === g.id) && !trendingIds.has(g.id)).slice(0,12);
     const picksForYou = recommended.length ? recommended : (fallbackPicks.length ? fallbackPicks : publicGames.slice(0,12));
     const fullLibrary = [...publicGames];
+    const favouriteIds=new Set(getDeluxeFavourites());
+    const favourites=publicGames.filter(game=>favouriteIds.has(String(game.id)));
     const seasonalGames = ownedSeasonalGames.filter(game =>
       !q || String(game.title || "").toLocaleLowerCase().includes(q) ||
       String(game.bundleName || "").toLocaleLowerCase().includes(q)
@@ -3190,6 +3198,7 @@ function loadFromDeluxe(onLoaded) {
     const purchasedSection = seasonalGames.length ? '<section class="game-discovery-section" id="purchasedSeasonalSection"><div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Purchased Games</h2></div></div><div class="game-discovery-grid" id="purchasedSeasonalGrid">' + seasonalCards + '</div></section>' : "";
     renderGameCollections(q);
     $("gameGrid").innerHTML =
+      section("Favourites","YOUR SHORTLIST",favourites,"favouriteGames") +
       section("Continue","RECENTLY PLAYED",recentlyPlayed,"continueGames") +
       section("Trending","MOST PLAYED",trending,"trendingGames") +
       section("Recently added","FRESH FINDS",recentlyAdded,"recentlyAddedGames") +
@@ -3238,10 +3247,11 @@ function loadFromDeluxe(onLoaded) {
     return hours ? hours + "h " + minutes + "m" : minutes + "m";
   }
   function renderLibraryCard(g) {
-    const title = escapeHtml(g.title || "Untitled Game");
-    const cardImage = g.icon_url || g.icon || "";
-    const thumb = cardImage && validGameUrl(cardImage) ? '<img src="' + escapeHtml(cardImage) + '" alt="' + title + ' icon" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : "🎮";
-    return '<article class="game-card" tabindex="0" role="button" aria-label="View ' + title + '" onclick="openGameDetails(\'' + g.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openGameDetails(\'' + g.id + '\') }"><div class="game-thumb">' + thumb + '</div><div class="game-card-body"><div class="game-title">' + title + '</div><div class="game-card-actions"><button class="primary" onclick="event.stopPropagation();openGameDetails(\'' + g.id + '\')">View game</button></div></div></article>';
+    const title=escapeHtml(g.title||"Untitled Game");
+    const cardImage=g.icon_url||g.icon||"";
+    const thumb=cardImage&&validGameUrl(cardImage)?'<img src="'+escapeHtml(cardImage)+'" alt="'+title+' icon" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' :"🎮";
+    const fav=isDeluxeFavourite(g.id);
+    return '<article class="game-card" tabindex="0" role="button" aria-label="View '+title+'" onclick="openGameDetails(\''+g.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openGameDetails(\''+g.id+'\') }"><div class="game-thumb">'+thumb+'</div><div class="game-card-body"><div class="game-title-row"><div class="game-title">'+title+'</div><button class="secondary favourite-toggle" type="button" aria-label="Toggle favourite" onclick="event.stopPropagation();toggleDeluxeFavourite(\''+g.id+'\')">'+(fav?"★":"☆")+'</button></div><div class="game-card-actions"><button class="primary" onclick="event.stopPropagation();openGameDetails(\''+g.id+'\')">View game</button></div></div></article>';
   }
   function renderDiscoveryCard(g) {
     const title = escapeHtml(g.title || "Untitled Game");
@@ -3377,6 +3387,7 @@ function loadFromDeluxe(onLoaded) {
     $("deluxeAgeSetting")?.focus();
     return false;
   }
+  const deluxeLoaderToggle=$("deluxeGameLoaderToggle");if(deluxeLoaderToggle){deluxeLoaderToggle.checked=isDeluxeGameLoaderEnabled();const status=$("deluxeGameLoaderStatus");if(status)status.textContent=deluxeLoaderToggle.checked?"Enabled on this device.":"Disabled on this device.";}
   $("deluxeAgeSetting")?.addEventListener("change", event => saveDeluxeAgeSetting(event.target.value));
   const savedDeluxeAge = getDeluxeAgeSetting();
   if ($("deluxeAgeSetting")) {
@@ -3905,7 +3916,7 @@ function loadFromDeluxe(onLoaded) {
 
   async function openGame(id){
 if (!sb) return;
-    const {data,error} = await sb.from("games").select("id,title,title_image_url,description,thumbnail_url,icon_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,profiles(username)").eq("id",id).maybeSingle();
+    const {data,error} = await sb.from("games").select("id,title,title_image_url,description,thumbnail_url,thumbnail_images,icon_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,profiles(username)").eq("id",id).maybeSingle();
     if (error || !data) return alert(error?.message || "Game not found.");
     if (data.status !== "published" && data.creator_id !== currentUser?.id && currentRole !== "admin" && currentRole !== "bugtester") return alert("This game is not published.");
     if (!checkGameAgeBeforePlay(data)) return;
@@ -3930,7 +3941,23 @@ if (!sb) return;
     if (data.chat_enabled) await loadGameChat();
   }
 
+  let deluxeGameLoaderTimer=null;
+  function isDeluxeGameLoaderEnabled(){try{return localStorage.getItem("deluxeGameLoaderEnabled")!=="false";}catch{return true;}}
+  function saveDeluxeGameLoaderSetting(enabled){try{localStorage.setItem("deluxeGameLoaderEnabled",enabled?"true":"false");}catch{}const status=$("deluxeGameLoaderStatus");if(status)status.textContent=enabled?"Enabled on this device.":"Disabled on this device."; }
+  function dismissDeluxeGameLoader(){if(deluxeGameLoaderTimer){clearTimeout(deluxeGameLoaderTimer);deluxeGameLoaderTimer=null;}document.getElementById("deluxeGameLoadingOverlay")?.remove();}
+  function startDeluxeGameLoadingScreen(game){
+    dismissDeluxeGameLoader();if(!isDeluxeGameLoaderEnabled())return;
+    let images=game?.thumbnail_images;if(typeof images==="string"){try{images=JSON.parse(images);}catch{images=images.split(",");}}
+    images=Array.isArray(images)?images.map(v=>String(v||"").trim()).filter(validGameUrl):[];
+    if(!images.length&&validGameUrl(game?.thumbnail_url||""))images=[game.thumbnail_url];
+    const background=images[1]||images[0]||"";const icon=validGameUrl(game?.icon_url||"")?game.icon_url:(validGameUrl(game?.thumbnail_url||"")?game.thumbnail_url:"");
+    const overlay=document.createElement("div");overlay.id="deluxeGameLoadingOverlay";
+    overlay.innerHTML='<button class="deluxe-loader-cancel" type="button" aria-label="Cancel loading screen" onclick="dismissDeluxeGameLoader()">×</button><div class="deluxe-loader-content">' +(icon?'<img class="deluxe-loader-icon" src="'+escapeHtml(icon)+'" alt="">':'<div class="deluxe-loader-icon deluxe-loader-fallback">🎮</div>')+'<h1>'+escapeHtml(game?.title||"Loading game")+'</h1><p>Getting your game ready…</p><div class="deluxe-loader-track"><span></span></div></div>';
+    if(background)overlay.style.backgroundImage='linear-gradient(135deg,rgba(7,9,15,.82),rgba(12,14,22,.86)),url("'+background.replace(/["\\]/g,"")+'")';
+    document.body.appendChild(overlay);deluxeGameLoaderTimer=setTimeout(()=>{deluxeGameLoaderTimer=null;overlay.remove();},5000);
+  }
   function leaveGame(){
+dismissDeluxeGameLoader();
 flushDeluxePlayTracking();
     deluxePlayTrackingId = null;
     deluxePlayTrackingStarted = 0;
@@ -4023,6 +4050,7 @@ flushDeluxePlayTracking();
       </div>
       ${g.chat_enabled ? `<div id="gameChatPanel" class="game-chat-panel"><div class="game-chat-head"><h3>💬 ${escapeHtml(g.title)} Chat</h3><span class="admin-status">Resets daily at 12:00 AM Australia time</span></div><div id="gameChatBox" class="game-chat-box"><div class="loading">Loading chat…</div></div><div class="game-chat-input"><input id="gameChatInput" maxlength="1000" placeholder="Message this game's chat…"><button class="primary" id="gameChatSend">Send</button></div></div>` : `<div class="game-chat-panel"><div class="game-chat-disabled">💬 Chat is disabled for this game.</div></div>`}`;
     loadPlayableGameFrame(g.game_url);
+    startDeluxeGameLoadingScreen(g);
     if (g.chat_enabled) {
       $("gameChatSend").onclick=sendGameMessage;
       $("gameChatInput").addEventListener("keydown",e=>{if(e.key==="Enter")sendGameMessage()});
