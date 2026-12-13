@@ -3131,6 +3131,10 @@ function loadFromDeluxe(onLoaded) {
       </article>`;
   }
 
+  const DELUXE_FAVOURITES_KEY="deluxeFavouritesV1";
+  function getDeluxeFavourites(){const value=readDeluxeStore(DELUXE_FAVOURITES_KEY+":"+(currentUser?.id||"guest"),[]);return Array.isArray(value)?value.map(String):[];}
+  function isDeluxeFavourite(id){return getDeluxeFavourites().includes(String(id));}
+  function toggleDeluxeFavourite(id){const key=DELUXE_FAVOURITES_KEY+":"+(currentUser?.id||"guest");const values=getDeluxeFavourites();const next=values.includes(String(id))?values.filter(v=>v!==String(id)):[...values,String(id)];try{localStorage.setItem(key,JSON.stringify(next));}catch{}renderGames($("gameSearch")?.value||"");}
   function renderGames(filter=""){
     const q = String(filter || "").trim().toLocaleLowerCase();
     const publicGames = allPublishedGames.filter(g => {
@@ -3166,6 +3170,8 @@ function loadFromDeluxe(onLoaded) {
     const fallbackPicks = publicGames.filter(g => !recentIds.has(g.id) && !recommended.some(p => p.id === g.id) && !trendingIds.has(g.id)).slice(0,12);
     const picksForYou = recommended.length ? recommended : (fallbackPicks.length ? fallbackPicks : publicGames.slice(0,12));
     const fullLibrary = [...publicGames];
+    const favouriteIds=new Set(getDeluxeFavourites());
+    const favourites=publicGames.filter(game=>favouriteIds.has(String(game.id)));
     const seasonalGames = ownedSeasonalGames.filter(game =>
       !q || String(game.title || "").toLocaleLowerCase().includes(q) ||
       String(game.bundleName || "").toLocaleLowerCase().includes(q)
@@ -3190,6 +3196,7 @@ function loadFromDeluxe(onLoaded) {
     const purchasedSection = seasonalGames.length ? '<section class="game-discovery-section" id="purchasedSeasonalSection"><div class="section-heading"><div><p class="eyebrow">YOUR COLLECTION</p><h2>Purchased Games</h2></div></div><div class="game-discovery-grid" id="purchasedSeasonalGrid">' + seasonalCards + '</div></section>' : "";
     renderGameCollections(q);
     $("gameGrid").innerHTML =
+      section("Favourites","YOUR SHORTLIST",favourites,"favouriteGames") +
       section("Continue","RECENTLY PLAYED",recentlyPlayed,"continueGames") +
       section("Trending","MOST PLAYED",trending,"trendingGames") +
       section("Recently added","FRESH FINDS",recentlyAdded,"recentlyAddedGames") +
@@ -3238,10 +3245,11 @@ function loadFromDeluxe(onLoaded) {
     return hours ? hours + "h " + minutes + "m" : minutes + "m";
   }
   function renderLibraryCard(g) {
-    const title = escapeHtml(g.title || "Untitled Game");
-    const cardImage = g.icon_url || g.icon || "";
-    const thumb = cardImage && validGameUrl(cardImage) ? '<img src="' + escapeHtml(cardImage) + '" alt="' + title + ' icon" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' : "🎮";
-    return '<article class="game-card" tabindex="0" role="button" aria-label="View ' + title + '" onclick="openGameDetails(\'' + g.id + '\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openGameDetails(\'' + g.id + '\') }"><div class="game-thumb">' + thumb + '</div><div class="game-card-body"><div class="game-title">' + title + '</div><div class="game-card-actions"><button class="primary" onclick="event.stopPropagation();openGameDetails(\'' + g.id + '\')">View game</button></div></div></article>';
+    const title=escapeHtml(g.title||"Untitled Game");
+    const cardImage=g.icon_url||g.icon||"";
+    const thumb=cardImage&&validGameUrl(cardImage)?'<img src="'+escapeHtml(cardImage)+'" alt="'+title+' icon" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:inherit">' :"🎮";
+    const fav=isDeluxeFavourite(g.id);
+    return '<article class="game-card" tabindex="0" role="button" aria-label="View '+title+'" onclick="openGameDetails(\''+g.id+'\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openGameDetails(\''+g.id+'\') }"><div class="game-thumb">'+thumb+'</div><div class="game-card-body"><div class="game-title-row"><div class="game-title">'+title+'</div><button class="secondary favourite-toggle" type="button" aria-label="Toggle favourite" onclick="event.stopPropagation();toggleDeluxeFavourite(\''+g.id+'\')">'+(fav?"★":"☆")+'</button></div><div class="game-card-actions"><button class="primary" onclick="event.stopPropagation();openGameDetails(\''+g.id+'\')">View game</button></div></div></article>';
   }
   function renderDiscoveryCard(g) {
     const title = escapeHtml(g.title || "Untitled Game");
