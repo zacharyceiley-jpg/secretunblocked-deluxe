@@ -3929,11 +3929,14 @@ function loadFromDeluxe(onLoaded) {
   }
 
   async function openGame(id){
-if (!sb) return;
+    if (!sb) return;
+    // Show the loader immediately on the Play click, while the game record is fetched.
+    // renderGamePage() replaces this with the game-specific intro once details arrive.
+    startDeluxeGameLoadingScreen({title:"Loading game"});
     const {data,error} = await sb.from("games").select("id,title,title_image_url,description,thumbnail_url,thumbnail_images,icon_url,game_url,status,created_at,updated_at,creator_id,chat_enabled,tags,age_recommendation,profiles(username)").eq("id",id).maybeSingle();
-    if (error || !data) return alert(error?.message || "Game not found.");
-    if (data.status !== "published" && data.creator_id !== currentUser?.id && currentRole !== "admin" && currentRole !== "bugtester") return alert("This game is not published.");
-    if (!checkGameAgeBeforePlay(data)) return;
+    if (error || !data) { dismissDeluxeGameLoader(); return alert(error?.message || "Game not found."); }
+    if (data.status !== "published" && data.creator_id !== currentUser?.id && currentRole !== "admin" && currentRole !== "bugtester") { dismissDeluxeGameLoader(); return alert("This game is not published."); }
+    if (!checkGameAgeBeforePlay(data)) { dismissDeluxeGameLoader(); return; }
     currentGame = data;
     rememberDeluxeGame(id);
     startDeluxePlayTracking(id);
@@ -3995,9 +3998,8 @@ if (!sb) return;
     const progress=document.createElement("span");progress.style.cssText="display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8065ff,#8bd7ff,#fff);animation:deluxeLoaderProgress 5s linear forwards";
     track.appendChild(progress);content.append(image,heading,subtitle,track);overlay.append(cancel,content);
     if(background)overlay.style.backgroundImage='linear-gradient(135deg,rgba(7,9,15,.82),rgba(12,14,22,.86)),url("'+background.replace(/["\\]/g,"")+'")';
-    document.documentElement.appendChild(overlay);
-    // Keep the overlay outside the app/body stacking contexts so it reliably
-    // covers the entire viewport even while Game Lock Mode is active.
+    (document.body || document.documentElement).appendChild(overlay);
+    // Fixed positioning and a maximum stacking level keep the intro above the game and app UI.
     deluxeGameLoaderTimer=setTimeout(()=>{deluxeGameLoaderTimer=null;overlay.remove();},5000);
   }
   function leaveGame(){
