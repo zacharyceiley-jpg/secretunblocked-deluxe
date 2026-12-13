@@ -18,6 +18,10 @@
   --text:#f4f6fa;--muted:#9da5b3;--accent:#7c5cff;--accent2:#9a83ff;
 }
 html,body{margin:0;min-height:100%;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+html,body{cursor:var(--deluxe-cursor-main,auto)}
+button,a,[role="button"],summary,input[type="button"],input[type="submit"],select{cursor:var(--deluxe-cursor-select,pointer)}
+iframe,embed,object{cursor:auto!important}
+
 body{background-image:radial-gradient(circle at 80% -10%,rgba(124,92,255,.16),transparent 32%),radial-gradient(circle at 10% 30%,rgba(61,118,255,.08),transparent 28%)}
 button,a,input{font:inherit}
 button,a{color:inherit}
@@ -752,6 +756,16 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
           <p>Slide left for solid panels with no blur, or right for a more translucent Liquid Glass look. Saved on this device.</p>
           <label for="deluxeGlassLevel" class="small-note">Solid <span style="float:right">Translucent</span></label>
           <input id="deluxeGlassLevel" type="range" min="0" max="100" step="1" value="55" style="display:block;width:100%;margin:12px 0;accent-color:var(--accent)">
+        </div>
+      </article>
+      <div class="section-heading"><div><p class="eyebrow">PERSONALISATION</p><h2>Custom cursor</h2></div></div>
+      <article class="exclusive-theme-card" style="margin-bottom:28px">
+        <div class="exclusive-theme-body">
+          <h3>Deluxe cursor</h3>
+          <p>Use the Deluxe cursor across the site. The hand cursor appears over clickable controls. Embedded games and other embeds keep their own cursor.</p>
+          <label for="deluxeCursorSize" class="small-note">Cursor size <span id="deluxeCursorSizeLabel" style="float:right">32 px</span></label>
+          <input id="deluxeCursorSize" type="range" min="16" max="64" step="2" value="32" style="display:block;width:100%;margin:12px 0;accent-color:var(--accent)">
+          <div class="theme-message" id="deluxeCursorStatus" role="status" aria-live="polite">Custom cursor is enabled.</div>
         </div>
       </article>
       <div class="section-heading"><div><p class="eyebrow">EXCLUSIVE THEMES</p><h2>Your collection</h2></div></div>
@@ -1595,6 +1609,53 @@ function loadFromDeluxe(onLoaded) {
   applyLightMode(savedLightMode);
   $("lightModeToggle")?.addEventListener("click", () => applyLightMode(!document.body.classList.contains("light-mode")));
 
+  // Deluxe custom cursor. Iframes are intentionally excluded so embedded games
+  // and other embedded content can keep their own cursor behaviour.
+  const DELUXE_CURSOR_SIZE_KEY = "deluxeCursorSize";
+  const DELUXE_CURSOR_MAIN = "deluxecursor.png";
+  const DELUXE_CURSOR_SELECT = "deluxeselect.png";
+  let deluxeCursorSize = 32;
+  try {
+    const storedCursorSize = Number(localStorage.getItem(DELUXE_CURSOR_SIZE_KEY));
+    if (Number.isFinite(storedCursorSize) && storedCursorSize >= 16 && storedCursorSize <= 64) deluxeCursorSize = storedCursorSize;
+  } catch {}
+  function makeDeluxeCursor(path, size, fallback) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = size; canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, size, size);
+          ctx.drawImage(img, 0, 0, size, size);
+          resolve('url("' + canvas.toDataURL("image/png") + '") 0 0, ' + fallback);
+        } catch { resolve(fallback); }
+      };
+      img.onerror = () => resolve(fallback);
+      img.src = path;
+    });
+  }
+  async function applyDeluxeCursor(size, save = true) {
+    deluxeCursorSize = Math.max(16, Math.min(64, Number(size) || 32));
+    const [mainCursor, selectCursor] = await Promise.all([
+      makeDeluxeCursor(DELUXE_CURSOR_MAIN, deluxeCursorSize, "auto"),
+      makeDeluxeCursor(DELUXE_CURSOR_SELECT, deluxeCursorSize, "pointer")
+    ]);
+    document.documentElement.style.setProperty("--deluxe-cursor-main", mainCursor);
+    document.documentElement.style.setProperty("--deluxe-cursor-select", selectCursor);
+    const slider = $("deluxeCursorSize");
+    const label = $("deluxeCursorSizeLabel");
+    if (slider) slider.value = String(deluxeCursorSize);
+    if (label) label.textContent = deluxeCursorSize + " px";
+    if (save) {
+      try { localStorage.setItem(DELUXE_CURSOR_SIZE_KEY, String(deluxeCursorSize)); }
+      catch (error) { console.warn("Could not save cursor size:", error); }
+    }
+  }
+  $("deluxeCursorSize")?.addEventListener("input", event => applyDeluxeCursor(event.target.value));
+  applyDeluxeCursor(deluxeCursorSize, false);
+
   function getUnlockedExclusiveThemes(){
     return Array.isArray(currentProfile?.unlocked_themes) ? currentProfile.unlocked_themes : [];
   }
@@ -1936,11 +1997,12 @@ function loadFromDeluxe(onLoaded) {
       window.showDeluxeToast("Share link unavailable", "Open a game first, then try sharing again.");
       return;
     }
-    const shareUrl = "https://zacharyceiley-jpg.github.io/secretunblockeddeluxe/?game=" + encodeURIComponent(currentGame.id);
+    const gameSlug = String(currentGame.title || "game").normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    const shareUrl = "https://zacharyceiley-jpg.github.io/secretunblocked-deluxe/" + encodeURIComponent(gameSlug || "game");
     try {
       if (!navigator.clipboard?.writeText) throw new Error("Clipboard access is unavailable in this browser.");
       await navigator.clipboard.writeText(shareUrl);
-      window.showDeluxeToast("Share link copied", "The backup Pages link for " + (currentGame.title || "this game") + " is ready to paste.");
+      window.showDeluxeToast("Share link copied", "The game link for " + (currentGame.title || "this game") + " is ready to paste.");
     } catch (error) {
       console.error("Game share link copy failed:", error);
       window.showDeluxeToast("Could not copy link", "Your browser blocked clipboard access. Check site permissions and try again.");
