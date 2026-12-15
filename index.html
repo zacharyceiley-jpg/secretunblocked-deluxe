@@ -20,7 +20,7 @@
     @media(max-width:700px){body.admin-standalone #app{padding:12px!important}}
   </style>
   <script>
-    if (new URLSearchParams(location.search).get("adminMode") === "1") document.documentElement.classList.add("admin-standalone");
+    if (new URLSearchParams(location.search).get("adminMode") === "1") { document.documentElement.classList.add("admin-standalone"); const robots=document.createElement("meta"); robots.name="robots"; robots.content="noindex,nofollow,noarchive"; document.head.appendChild(robots); }
   </script>
   <style>
 *{box-sizing:border-box}
