@@ -4859,7 +4859,7 @@ flushDeluxePlayTracking();
         safe(sb.from("seasonal_bundles").select("pack_name,game_1_thumbnail,game_1_icon,game_1_purchase_render,game_2_thumbnail,game_2_icon,game_2_purchase_render,game_3_thumbnail,game_3_icon,game_3_purchase_render"))
       ]);
       const refs=[],add=(url,label)=>{if(typeof url==="string"&&url.includes("/storage/v1/object/public/deluxe-images/"))refs.push({url,label});};
-      games.forEach(x=>{["thumbnail_url","icon_url","title_image_url","game_of_day_banner_url","storage_path"].forEach(k=>add(x[k],"Game: "+x.title));(Array.isArray(x.thumbnail_images)?x.thumbnail_images:[]).forEach(v=>add(typeof v==="string"?v:v?.url,"Game thumbnail: "+x.title));});
+      games.forEach(x=>{["thumbnail_url","icon_url","title_image_url","game_of_day_banner_url"].forEach(k=>add(x[k],"Game: "+x.title));if(x.storage_path)refs.push({url:String(x.storage_path),label:"Game asset: "+x.title});(Array.isArray(x.thumbnail_images)?x.thumbnail_images:[]).forEach(v=>add(typeof v==="string"?v:v?.url,"Game thumbnail: "+x.title));});
       profiles.forEach(x=>add(x.avatar_url,"Profile: "+x.username));
       themes.forEach(x=>add(x.background_image_url,"Theme: "+x.theme_name));
       friends.forEach(x=>{add(x.image_url,"Friend chat attachment");if(x.attachment_path)refs.push({url:x.attachment_path,label:"Friend chat attachment"});});
@@ -4884,8 +4884,18 @@ flushDeluxePlayTracking();
     if(!base)return alert("Enter a valid file name.");
     const folder=old.includes("/")?old.slice(0,old.lastIndexOf("/")+1):"",next=folder+base;if(next===old)return;
     if(!confirm("Rename this image? Existing references may need updating if its URL changes."))return;
-    button.disabled=true;const {error}=await sb.storage.from("deluxe-images").move(old,next);button.disabled=false;
-    if(error){alert("Could not rename image: "+error.message);return;}await loadAdminImageStorage();
+    button.disabled=true;
+    const moved=await sb.storage.from("deluxe-images").move(old,next);
+    if(moved.error){button.disabled=false;alert("Could not rename image: "+moved.error.message);return;}
+    const repointed=await sb.rpc("admin_repoint_deluxe_image",{p_old_path:old,p_new_path:next});
+    if(repointed.error){
+      const rollback=await sb.storage.from("deluxe-images").move(next,old);
+      button.disabled=false;
+      alert("The file was moved but its references could not be updated: "+repointed.error.message+(rollback.error?" The automatic move-back also failed: "+rollback.error.message:" The file was moved back to its original name."));
+      return;
+    }
+    button.disabled=false;
+    await loadAdminImageStorage();
   }
   async function deleteAdminStorageImage(button){
     if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
