@@ -3597,6 +3597,12 @@ function loadFromDeluxe(onLoaded) {
     await loadGameOfTheDay();
   }
 
+  function isAdminPanelListing(game){
+    const title=String(game?.title||"").trim().toLowerCase();
+    const url=String(game?.game_url||"").trim().toLowerCase();
+    return title==="admin panel 3.0"||title==="admin panel"||/(^|\/)admin\.html(?:[?#]|$)/.test(url)||/[?&]adminmode=1(?:&|$)/.test(url);
+  }
+
   async function loadGames(){
     if (!sb) return;
     $("gameGrid").innerHTML = '<div class="loading">Loading games…</div>';
@@ -3611,7 +3617,7 @@ function loadFromDeluxe(onLoaded) {
       return;
     }
 
-    allPublishedGames = publicResult.data || [];
+    allPublishedGames = (publicResult.data || []).filter(game => !isAdminPanelListing(game));
     await loadGameOfTheDay();
     await loadGameCollections();
     await loadPurchasedSeasonalGames();
