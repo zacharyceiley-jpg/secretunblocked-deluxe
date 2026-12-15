@@ -1096,7 +1096,7 @@ function loadFromDeluxe(onLoaded) {
           <label>Search users<input id="adminRoleManagerSearch" type="search" oninput="renderAdminRoleManagerUsers()" placeholder="Search usernames…"></label>
           <label>User<select id="adminRoleManagerUser" onchange="renderAdminRoleManagerUsers()"><option value="">Loading users…</option></select></label>
           <p class="small-note" id="adminRoleManagerCurrent">Choose a user to view their current roles.</p>
-          <label>Role<select id="adminRoleManagerRole"><option value="publisher">Publisher</option><option value="bugtester">Bugtester</option><option value="spender">Spender</option><option value="big_spender">Big Spender</option><option value="og">OG</option><option value="bug_hunter">Bug Hunter</option></select></label>
+          <label>Role<select id="adminRoleManagerRole"><option value="publisher">Publisher</option><option value="bugtester">Bugtester</option><option value="spender">Spender</option><option value="big_spender">Big Spender</option><option value="og">OG</option><option value="bug_hunter">Bug Hunter</option><option value="moderator">Moderator</option></select></label>
           <div class="admin-actions"><button class="primary" type="button" onclick="adminManageUserRole('grant')">Grant role</button><button class="secondary" type="button" onclick="adminManageUserRole('remove')">Remove role</button></div>
           <div id="adminRoleManagerStatus" class="auth-message" role="status" aria-live="polite"></div>
         </div></div>
@@ -4378,6 +4378,7 @@ flushDeluxePlayTracking();
     const userId=$("adminRoleManagerUser")?.value,role=$("adminRoleManagerRole")?.value;
     const status=$("adminRoleManagerStatus"),allowed=["publisher","bugtester","spender","big_spender","og","bug_hunter","moderator"];
     if(!userId||!allowed.includes(role)){if(status)status.textContent="Choose a user and a non-admin role.";return;}
+    if(role==="moderator"&&userId===currentUser.id){if(status)status.textContent="You cannot change your own admin access from this panel.";return;}
     const user=adminAllUsers.find(u=>u.id===userId);
     if(!confirm((action==="grant"?"Grant ":"Remove ")+role.replaceAll("_"," ")+" "+(action==="grant"?"to ":"from ")+(user?.username||"this user")+"?"))return;
     if(status)status.textContent="Updating role…";
