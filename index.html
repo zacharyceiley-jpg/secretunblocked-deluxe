@@ -1244,7 +1244,7 @@ function loadFromDeluxe(onLoaded) {
           </div>
         </div>
 
-        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">COMMUNITY SAFETY</p><h2>User reports</h2></div></div>
+        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">COMMUNITY SAFETY</p><h2>User reports</h2><p class="small-note">Showing the 3 newest reports.</p></div><button class="secondary" id="adminRemoveOldestReport" type="button" onclick="deleteOldestUserReport()">Remove oldest report</button></div>
         <div id="adminUserReports" class="admin-report-list"><div class="loading">Loading reports…</div></div>
         <div class="section-heading" id="adminUserBansHeading" style="margin-top:30px"><div><p class="eyebrow">USER MANAGEMENT</p><h2>Suspensions & bans</h2></div></div>
         <div class="admin-tools">
@@ -4572,7 +4572,7 @@ flushDeluxePlayTracking();
   async function loadAdminReports(){
     const root=$("adminUserReports");if(!root||currentRole!=="admin")return;
     root.innerHTML='<div class="loading">Loading user reports…</div>';
-    const {data,error}=await sb.from("user_reports").select("id,reporter_id,reported_user_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(100);
+    const {data,error}=await sb.from("user_reports").select("id,reporter_id,reported_user_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(3);
     if(error){root.innerHTML='<div class="loading">Could not load reports: '+escapeHtml(error.message)+'</div>';return;}
     if(!data?.length){root.innerHTML='<div class="admin-report-empty">No user reports yet.</div>';return;}
     const ids=[...new Set(data.flatMap(r=>[r.reporter_id,r.reported_user_id]))];
@@ -4586,6 +4586,23 @@ flushDeluxePlayTracking();
       return '<article class="admin-report-card"><div class="admin-report-top"><div><strong>'+escapeHtml(reported)+'</strong><span class="admin-status">'+(isBanRequest?'BAN REQUEST · ':'')+escapeHtml(r.status)+'</span></div><small>'+escapeHtml(new Date(r.created_at).toLocaleString())+'</small></div><p><b>Reason:</b> '+escapeHtml(displayReason)+'</p>'+(r.details?'<p class="admin-report-details">'+escapeHtml(r.details)+'</p>':'')+'<p class="small-note">Reported by '+escapeHtml(reporter)+'</p><div class="admin-actions"><button class="secondary" type="button" onclick="jumpToReportedUser(\''+r.reported_user_id+'\')">Review in user bans</button>'+(r.status==="open"?'<button class="primary" type="button" onclick="setUserReportStatus(\''+r.id+'\',\'reviewed\')">Mark reviewed</button>':'')+'<button class="secondary" type="button" onclick="setUserReportStatus(\''+r.id+'\',\'dismissed\')">Dismiss</button></div></article>';
     }).join("");
   }
+  async function deleteOldestUserReport(){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const button=$("adminRemoveOldestReport");
+    if(button){button.disabled=true;button.textContent="Finding oldest…";}
+    try{
+      const {data,error}=await sb.from("user_reports").select("id,created_at").order("created_at",{ascending:true}).limit(1).maybeSingle();
+      if(error)throw error;
+      if(!data){alert("There are no reports to remove.");return;}
+      if(!confirm("Permanently delete the oldest report from "+new Date(data.created_at).toLocaleString()+"? This cannot be undone."))return;
+      const result=await sb.from("user_reports").delete().eq("id",data.id);
+      if(result.error)throw result.error;
+      await loadAdminReports();
+    }catch(error){alert("Could not remove the oldest report: "+(error.message||error));}
+    finally{if(button){button.disabled=false;button.textContent="Remove oldest report";}}
+  }
+  window.deleteOldestUserReport=deleteOldestUserReport;
+
   async function setUserReportStatus(id,status){
     if(currentRole!=="admin")return;
     const {error}=await sb.from("user_reports").update({status,reviewed_at:new Date().toISOString(),reviewed_by:currentUser.id}).eq("id",id);
