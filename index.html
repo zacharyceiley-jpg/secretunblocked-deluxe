@@ -4651,6 +4651,15 @@ flushDeluxePlayTracking();
     root.innerHTML='<div class="loading">Loading user reports…</div>';
     const {data,error}=await sb.from("user_reports").select("id,reporter_id,reported_user_id,reason,details,status,created_at").order("created_at",{ascending:false}).limit(3);
     if(error){root.innerHTML='<div class="loading">Could not load reports: '+escapeHtml(error.message)+'</div>';return;}
+    // Keep the moderation inbox capped at the three newest reports.
+    try{
+      while(true){
+        const {data:older,error:olderError}=await sb.from("user_reports").select("id").order("created_at",{ascending:false}).range(3,202);
+        if(olderError||!older?.length)break;
+        const {error:trimError}=await sb.from("user_reports").delete().in("id",older.map(r=>r.id));
+        if(trimError)break;
+      }
+    }catch(trimError){console.warn("Could not trim older reports:",trimError);}
     if(!data?.length){root.innerHTML='<div class="admin-report-empty">No user reports yet.</div>';return;}
     const ids=[...new Set(data.flatMap(r=>[r.reporter_id,r.reported_user_id]))];
     const {data:profiles}=await sb.from("profiles").select("id,username").in("id",ids);
@@ -4668,11 +4677,12 @@ flushDeluxePlayTracking();
     const button=$("adminRemoveOldestReport");
     if(button){button.disabled=true;button.textContent="Finding oldest…";}
     try{
-      const {data,error}=await sb.from("user_reports").select("id,created_at").order("created_at",{ascending:true}).limit(1).maybeSingle();
+      const {data,error}=await sb.from("user_reports").select("id,created_at").order("created_at",{ascending:false}).limit(3);
       if(error)throw error;
-      if(!data){alert("There are no reports to remove.");return;}
-      if(!confirm("Permanently delete the oldest report from "+new Date(data.created_at).toLocaleString()+"? This cannot be undone."))return;
-      const result=await sb.from("user_reports").delete().eq("id",data.id);
+      const oldest=data?.[data.length-1];
+      if(!oldest){alert("There are no reports to remove.");return;}
+      if(!confirm("Permanently delete the oldest of the three visible reports from "+new Date(oldest.created_at).toLocaleString()+"? This cannot be undone."))return;
+      const result=await sb.from("user_reports").delete().eq("id",oldest.id);
       if(result.error)throw result.error;
       await loadAdminReports();
     }catch(error){alert("Could not remove the oldest report: "+(error.message||error));}
