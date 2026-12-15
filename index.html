@@ -1090,6 +1090,17 @@ function loadFromDeluxe(onLoaded) {
           </div>
         </div>
 
+        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">ROLE MANAGEMENT</p><h2>Gift or remove roles</h2></div></div>
+        <div class="game-uploader"><div class="game-form">
+          <p class="small-note">Admins can grant or remove Deluxe roles. Admin access itself cannot be gifted or changed here.</p>
+          <label>Search users<input id="adminRoleManagerSearch" type="search" oninput="renderAdminRoleManagerUsers()" placeholder="Search usernames…"></label>
+          <label>User<select id="adminRoleManagerUser" onchange="renderAdminRoleManagerUsers()"><option value="">Loading users…</option></select></label>
+          <p class="small-note" id="adminRoleManagerCurrent">Choose a user to view their current roles.</p>
+          <label>Role<select id="adminRoleManagerRole"><option value="publisher">Publisher</option><option value="bugtester">Bugtester</option><option value="spender">Spender</option><option value="big_spender">Big Spender</option><option value="og">OG</option><option value="bug_hunter">Bug Hunter</option></select></label>
+          <div class="admin-actions"><button class="primary" type="button" onclick="adminManageUserRole('grant')">Grant role</button><button class="secondary" type="button" onclick="adminManageUserRole('remove')">Remove role</button></div>
+          <div id="adminRoleManagerStatus" class="auth-message" role="status" aria-live="polite"></div>
+        </div></div>
+
         <div class="section-heading" style="margin-top:30px">
           <div><p class="eyebrow">MODERATION</p><h2>Suspensions & bans</h2></div>
         </div>
