@@ -4506,6 +4506,9 @@ flushDeluxePlayTracking();
     if(error){if(status)status.textContent="Could not save: "+error.message;return;}
     if(status)status.textContent="Test Privileges "+(enabled?"enabled":"disabled")+" for this conversation.";
     await loadAdminFriendChats();
+    await loadAdminAllChatMessages();
+    await loadAdminCreatorThemes();
+    await loadAdminImageStorage();
   }
   window.renderAdminFriendChats=renderAdminFriendChats;
   window.toggleAdminFriendChatTestPrivileges=toggleAdminFriendChatTestPrivileges;
@@ -4678,6 +4681,143 @@ flushDeluxePlayTracking();
     }finally{if(button){button.disabled=false;button.textContent="Search users";}}
   }
   $("adminUserInfoForm")?.addEventListener("submit",searchAdminUserInfo);
+
+
+  let adminAllChatRows=[];
+  async function loadAdminAllChatMessages(){
+    const root=$("adminAllChatResults");if(!root||currentRole!=="admin"||!currentUser)return;
+    const q=String($("adminAllChatSearch")?.value||"").trim(),type=$("adminAllChatType")?.value||"all";
+    root.innerHTML='<div class="loading">Searching chats…</div>';
+    const jobs=[];
+    const make=(table,kind)=>{let query=sb.from(table).select("id,sender_id,recipient_id,content,created_at"+(kind==="community"?",game_id":",image_url,attachment_path")).order("created_at",{ascending:false}).limit(100);if(q)query=query.ilike("content","%"+q+"%");return query.then(r=>({kind,...r}));};
+    if(type==="all"||type==="community")jobs.push(make("messages","community"));
+    if(type==="all"||type==="friend")jobs.push(make("friend_messages","friend"));
+    try{
+      const results=await Promise.all(jobs),failed=results.find(x=>x.error);if(failed)throw failed.error;
+      const rows=results.flatMap(x=>(x.data||[]).map(m=>({...m,kind:x.kind}))).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).slice(0,150);
+      if(!rows.length){adminAllChatRows=[];root.innerHTML='<div class="admin-report-empty">No messages match this search.</div>';return;}
+      const ids=[...new Set(rows.flatMap(x=>[x.sender_id,x.recipient_id]).filter(Boolean))];
+      const {data:profiles,error}=await sb.from("profiles").select("id,username").in("id",ids);if(error)throw error;
+      const names=new Map((profiles||[]).map(x=>[x.id,x.username||"User"]));
+      adminAllChatRows=rows.map(m=>({...m,senderName:names.get(m.sender_id)||"Unknown user",recipientName:names.get(m.recipient_id)||null}));
+      root.innerHTML=adminAllChatRows.map(m=>'<article class="admin-row"><div><strong>'+escapeHtml(m.senderName)+'</strong>'+(m.recipientName?' ↔ '+escapeHtml(m.recipientName):'')+' <span class="admin-status">'+(m.kind==="friend"?"Friend chat":m.game_id?"Game chat":"Direct message")+'</span><span class="admin-status">'+escapeHtml(new Date(m.created_at).toLocaleString())+'</span></div><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHtml(m.content||"(attachment)")+'</p>'+(m.image_url||m.attachment_path?'<p class="small-note">Includes an attachment</p>':'')+'<div class="admin-actions"><button class="danger-button" onclick="'+(m.kind==="friend"?"deleteFriendMessageAdmin":"deleteMessageAdmin")+'(\''+m.id+'\')">Delete message</button></div></article>').join("");
+    }catch(error){root.innerHTML='<div class="admin-report-empty">Could not load chat messages: '+escapeHtml(error.message||error)+'</div>';}
+  }
+  async function deleteFriendMessageAdmin(id){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    if(!confirm("Permanently delete this friend-chat message?"))return;
+    const {error}=await sb.rpc("admin_delete_friend_message",{p_message_id:Number(id)});
+    if(error)return alert(error.message);
+    await loadAdminAllChatMessages();await loadAdminFriendChats();
+  }
+
+  async function adminAdjustDelubux(){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const userId=$("adminDelubuxUser")?.value,amount=Number($("adminDelubuxAmount")?.value),action=$("adminDelubuxAction")?.value||"grant";
+    const reason=String($("adminDelubuxReason")?.value||"Admin adjustment").trim(),status=$("adminDelubuxStatus"),button=$("adminAdjustDelubuxButton");
+    if(!userId||!Number.isInteger(amount)||amount<1||amount>100000){if(status)status.textContent="Choose a user and enter an amount from 1 to 100000.";return;}
+    if(action==="remove"&&!confirm("Remove "+amount+" Delubux from this user's balance?"))return;
+    if(button){button.disabled=true;button.textContent="Saving…";}if(status)status.textContent="Updating balance…";
+    try{
+      const result=action==="grant"?await sb.rpc("delubux_admin_grant",{p_user_id:userId,p_amount:amount}):await sb.rpc("delubux_admin_adjust",{p_user_id:userId,p_amount:-amount,p_reason:reason||"Admin removal"});
+      if(result.error)throw result.error;
+      if(status)status.textContent=(action==="grant"?"Granted ":"Removed ")+amount+" Delubux. New balance: "+(result.data?.balance??"updated")+".";
+    }catch(error){if(status)status.textContent="Could not update balance: "+(error.message||error);}
+    finally{if(button){button.disabled=false;button.textContent="Apply adjustment";}}
+  }
+
+  let adminCreatorThemeRows=[];
+  function renderAdminCreatorThemes(){
+    const root=$("adminCreatorThemeList");if(!root)return;
+    const q=String($("adminCreatorThemeSearch")?.value||"").trim().toLowerCase();
+    const rows=adminCreatorThemeRows.filter(t=>[t.theme_name,t.games?.title,t.games?.profiles?.username,t.creator_id].some(v=>String(v||"").toLowerCase().includes(q)));
+    root.innerHTML=rows.map(t=>'<article class="user-card" data-theme-card="'+t.game_id+'"><strong>'+escapeHtml(t.theme_name||"Untitled theme")+'</strong><p class="small-note">'+escapeHtml(t.games?.title||"Game")+' · '+escapeHtml(t.games?.profiles?.username||t.creator_id||"Unknown creator")+'</p><div class="game-form"><label>Theme name<input data-theme-field="name" maxlength="80" value="'+escapeHtml(t.theme_name||"")+'"></label><label>Background colour<input data-theme-field="background" maxlength="32" value="'+escapeHtml(t.background_color||"")+'"></label><label>Text colour<input data-theme-field="text" maxlength="32" value="'+escapeHtml(t.text_color||"")+'"></label><label>Accent colour<input data-theme-field="accent" maxlength="32" value="'+escapeHtml(t.accent_color||"")+'"></label><label>Background image URL<input data-theme-field="image" type="url" value="'+escapeHtml(t.background_image_url||"")+'" placeholder="https://…"></label><div class="admin-actions"><button class="primary" onclick="saveAdminCreatorTheme(\''+t.game_id+'\')">Save edits</button><button class="danger-button" onclick="deleteAdminCreatorTheme(\''+t.game_id+'\')">Delete theme</button></div></div></article>').join("")||'<div class="admin-report-empty">No creator themes match your search.</div>';
+  }
+  async function loadAdminCreatorThemes(){
+    const root=$("adminCreatorThemeList");if(!root||currentRole!=="admin")return;
+    root.innerHTML='<div class="loading">Loading creator themes…</div>';
+    const {data,error}=await sb.from("game_theme_designs").select("game_id,creator_id,theme_name,background_color,text_color,accent_color,background_image_url,updated_at,games(title,creator_id,profiles(username))").order("updated_at",{ascending:false});
+    if(error){root.innerHTML='<div class="admin-report-empty">Could not load themes: '+escapeHtml(error.message)+'</div>';return;}
+    adminCreatorThemeRows=data||[];renderAdminCreatorThemes();
+  }
+  async function saveAdminCreatorTheme(id){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const card=document.querySelector('[data-theme-card="'+id+'"]');if(!card)return;
+    const val=k=>card.querySelector('[data-theme-field="'+k+'"]')?.value||"";
+    const {error}=await sb.rpc("admin_update_creator_theme",{p_game_id:id,p_theme_name:val("name"),p_background_color:val("background"),p_text_color:val("text"),p_accent_color:val("accent"),p_background_image_url:val("image")||null});
+    if(error){alert("Could not save theme: "+error.message);return;}await loadAdminCreatorThemes();
+  }
+  async function deleteAdminCreatorTheme(id){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const theme=adminCreatorThemeRows.find(t=>t.game_id===id);
+    if(!confirm('Delete "'+(theme?.theme_name||"this theme")+'"? Its theme ownership and unlock records will also be removed. The game will remain.'))return;
+    const {error}=await sb.rpc("admin_delete_creator_theme",{p_game_id:id});
+    if(error){alert("Could not delete theme: "+error.message);return;}
+    await loadAdminCreatorThemes();await loadAdminCreatedThemeGiftThemes();
+  }
+
+  let adminImageStorageRows=[];
+  async function loadAdminImageStorage(){
+    const root=$("adminImageStorageList");if(!root||currentRole!=="admin")return;
+    root.innerHTML='<div class="loading">Loading Deluxe Storage and image sources…</div>';
+    try{
+      const {data:objects,error}=await sb.from("storage.objects").select("name,created_at,metadata").eq("bucket_id","deluxe-images").order("created_at",{ascending:false}).limit(500);
+      if(error)throw error;
+      const safe=async p=>{try{const r=await p;return r.error?[]:(r.data||[]);}catch{return[];}};
+      const [games,profiles,themes,friends,badges,groups,nominees,collections,communities,bundles]=await Promise.all([
+        safe(sb.from("games").select("title,thumbnail_url,icon_url,title_image_url,game_of_day_banner_url,storage_path,thumbnail_images")),
+        safe(sb.from("profiles").select("username,avatar_url")),
+        safe(sb.from("game_theme_designs").select("theme_name,background_image_url")),
+        safe(sb.from("friend_messages").select("image_url,attachment_path")),
+        safe(sb.from("deluxe_badges").select("name,image_url")),
+        safe(sb.from("deluxe_groups").select("name,image_url")),
+        safe(sb.from("deluxe_vote_nominees").select("name,image_url")),
+        safe(sb.from("game_collections").select("title,image_url")),
+        safe(sb.from("game_communities").select("name,image_url")),
+        safe(sb.from("seasonal_bundles").select("pack_name,game_1_thumbnail,game_1_icon,game_1_purchase_render,game_2_thumbnail,game_2_icon,game_2_purchase_render,game_3_thumbnail,game_3_icon,game_3_purchase_render"))
+      ]);
+      const refs=[],add=(url,label)=>{if(typeof url==="string"&&url.includes("/storage/v1/object/public/deluxe-images/"))refs.push({url,label});};
+      games.forEach(x=>{["thumbnail_url","icon_url","title_image_url","game_of_day_banner_url","storage_path"].forEach(k=>add(x[k],"Game: "+x.title));(Array.isArray(x.thumbnail_images)?x.thumbnail_images:[]).forEach(v=>add(typeof v==="string"?v:v?.url,"Game thumbnail: "+x.title));});
+      profiles.forEach(x=>add(x.avatar_url,"Profile: "+x.username));
+      themes.forEach(x=>add(x.background_image_url,"Theme: "+x.theme_name));
+      friends.forEach(x=>{add(x.image_url,"Friend chat attachment");if(x.attachment_path)refs.push({url:x.attachment_path,label:"Friend chat attachment"});});
+      badges.forEach(x=>add(x.image_url,"Badge: "+x.name));groups.forEach(x=>add(x.image_url,"Group: "+x.name));nominees.forEach(x=>add(x.image_url,"Voting nominee: "+x.name));collections.forEach(x=>add(x.image_url,"Collection: "+x.title));communities.forEach(x=>add(x.image_url,"Community: "+x.name));
+      bundles.forEach(x=>Object.keys(x).filter(k=>k.includes("thumbnail")||k.includes("icon")||k.includes("purchase_render")).forEach(k=>add(x[k],"Bundle: "+x.pack_name)));
+      const marker="/storage/v1/object/public/deluxe-images/";
+      adminImageStorageRows=(objects||[]).map(o=>{const url=sb.storage.from("deluxe-images").getPublicUrl(o.name).data.publicUrl;return {...o,url,sources:[...new Set(refs.filter(r=>r.url===url||r.url.endsWith(marker+o.name)||String(r.url).includes(o.name)).map(r=>r.label))]};});
+      renderAdminImageStorage();
+    }catch(error){root.innerHTML='<div class="admin-report-empty">Could not load image storage: '+escapeHtml(error.message||error)+'</div>';}
+  }
+  function renderAdminImageStorage(){
+    const root=$("adminImageStorageList");if(!root)return;
+    const q=String($("adminImageStorageSearch")?.value||"").trim().toLowerCase();
+    const rows=adminImageStorageRows.filter(x=>(x.name+" "+(x.sources||[]).join(" ")).toLowerCase().includes(q));
+    const count=$("adminImageStorageCount");if(count)count.textContent="Showing "+rows.length+" of "+adminImageStorageRows.length+" loaded files.";
+    root.innerHTML=rows.map(x=>{const base=x.name.split("/").pop();return '<article class="user-card" data-image-path="'+escapeHtml(x.name)+'"><img src="'+escapeHtml(x.url)+'" alt="" loading="lazy" style="width:100%;max-height:145px;object-fit:contain;border-radius:10px;background:rgba(0,0,0,.18)"><strong>'+escapeHtml(base)+'</strong><p class="small-note">'+escapeHtml(x.name)+'</p><p class="small-note">Source: '+escapeHtml(x.sources?.join(" · ")||"No database reference found")+'</p><p class="small-note">Uploaded: '+escapeHtml(x.created_at?new Date(x.created_at).toLocaleString():"Unknown")+'</p><label>Rename image<input data-image-rename maxlength="120" value="'+escapeHtml(base)+'"></label><div class="admin-actions"><button class="secondary" onclick="renameAdminStorageImage(this)">Save name</button><button class="danger-button" onclick="deleteAdminStorageImage(this)">Delete image</button><a href="'+escapeHtml(x.url)+'" target="_blank" rel="noopener">Open</a></div></article>';}).join("")||'<div class="admin-report-empty">No images match your search.</div>';
+  }
+  async function renameAdminStorageImage(button){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const card=button.closest("[data-image-path]");if(!card)return;
+    const old=card.dataset.imagePath,base=String(card.querySelector("[data-image-rename]")?.value||"").trim().replace(/[^a-zA-Z0-9._-]/g,"-");
+    if(!base)return alert("Enter a valid file name.");
+    const folder=old.includes("/")?old.slice(0,old.lastIndexOf("/")+1):"",next=folder+base;if(next===old)return;
+    if(!confirm("Rename this image? Existing references may need updating if its URL changes."))return;
+    button.disabled=true;const {error}=await sb.storage.from("deluxe-images").move(old,next);button.disabled=false;
+    if(error){alert("Could not rename image: "+error.message);return;}await loadAdminImageStorage();
+  }
+  async function deleteAdminStorageImage(button){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const card=button.closest("[data-image-path]");if(!card)return;
+    const path=card.dataset.imagePath,row=adminImageStorageRows.find(x=>x.name===path),linked=row?.sources?.length;
+    if(!confirm("Permanently delete this image?"+(linked?" It is referenced by: "+row.sources.join(", ")+". Those links will stop working.":" No database reference was found.")))return;
+    button.disabled=true;const {error}=await sb.storage.from("deluxe-images").remove([path]);button.disabled=false;
+    if(error){alert("Could not delete image: "+error.message);return;}await loadAdminImageStorage();
+  }
+  window.loadAdminAllChatMessages=loadAdminAllChatMessages;window.deleteFriendMessageAdmin=deleteFriendMessageAdmin;
+  window.adminAdjustDelubux=adminAdjustDelubux;window.loadAdminCreatorThemes=loadAdminCreatorThemes;window.renderAdminCreatorThemes=renderAdminCreatorThemes;
+  window.saveAdminCreatorTheme=saveAdminCreatorTheme;window.deleteAdminCreatorTheme=deleteAdminCreatorTheme;
+  window.loadAdminImageStorage=loadAdminImageStorage;window.renderAdminImageStorage=renderAdminImageStorage;
+  window.renameAdminStorageImage=renameAdminStorageImage;window.deleteAdminStorageImage=deleteAdminStorageImage;
 
   async function loadAdminPanel(){
     const access = $("adminAccessMessage");
