@@ -569,33 +569,7 @@ body{
 @media(max-width:560px){.friend-chat-admin-row{align-items:flex-start;flex-direction:column}.friend-chat-admin-row button{width:100%}}
 </style>
 
-<style id="deluxe-admin-v2">
-#adminDashboard{display:grid;grid-template-columns:224px minmax(0,1fr);gap:22px;align-items:start;margin-top:22px}
-#adminDashboard .admin-v2-nav{position:sticky;top:22px;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:linear-gradient(145deg,rgba(255,255,255,.095),rgba(255,255,255,.035));backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 18px 50px rgba(0,0,0,.2)}
-.admin-v2-brand{display:flex;align-items:center;gap:10px;padding:10px 10px 16px;margin-bottom:8px;border-bottom:1px solid var(--line)}
-.admin-v2-brand-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.12);font-size:19px}
-.admin-v2-brand strong{display:block;font-size:14px;letter-spacing:.02em}.admin-v2-brand small{color:var(--muted);font-size:11px}
-.admin-v2-nav-label{padding:12px 10px 7px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
-.admin-v2-tab{width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;margin:3px 0;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--muted);font:inherit;font-size:13px;text-align:left;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
-.admin-v2-tab:hover{background:rgba(255,255,255,.07);color:var(--text);transform:translateX(2px)}
-.admin-v2-tab[aria-selected="true"]{color:var(--text);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14);box-shadow:inset 0 1px rgba(255,255,255,.08)}
-.admin-v2-tab-icon{width:20px;text-align:center;font-size:16px;opacity:.9}
-.admin-v2-main{min-width:0}
-.admin-v2-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:2px 0 20px}
-.admin-v2-heading h2{font-size:clamp(22px,3vw,30px);margin:3px 0 5px;letter-spacing:-.035em}
-.admin-v2-heading p{margin:0;color:var(--muted);font-size:13px}
-.admin-v2-panel{display:none;animation:adminV2In .22s ease both}.admin-v2-panel.active{display:block}
-@keyframes adminV2In{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
-#adminDashboard .feature,#adminDashboard .game-uploader,#adminDashboard .admin-tools,#adminDashboard #adminMessages{border-radius:18px}
-#adminDashboard .feature-grid{gap:12px}
-#adminDashboard .feature{border:1px solid rgba(255,255,255,.1);background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025));backdrop-filter:blur(16px)}
-#adminDashboard .section-heading{margin-top:8px!important;padding-top:8px}
-#adminDashboard .section-heading h2{letter-spacing:-.025em}
-#adminDashboard .admin-tools,#adminDashboard .game-uploader{border:1px solid rgba(255,255,255,.11);background:rgba(255,255,255,.035);backdrop-filter:blur(18px)}
-.admin-v2-empty{padding:26px;border:1px dashed var(--line);border-radius:16px;color:var(--muted);text-align:center}
-@media(max-width:850px){#adminDashboard{grid-template-columns:1fr;gap:14px}.admin-v2-nav{position:static!important;display:flex;align-items:center;gap:5px;overflow-x:auto;white-space:nowrap}.admin-v2-brand,.admin-v2-nav-label{display:none}.admin-v2-tab{width:auto;flex:0 0 auto;padding:10px 12px}.admin-v2-tab:hover{transform:none}}
-@media(max-width:560px){#adminDashboard{margin-top:14px}.admin-v2-heading{display:block}.admin-v2-tab{font-size:12px}.admin-v2-tab-icon{width:auto}}
-</style>
+<link rel="stylesheet" href="admin-v2.css">
 
 <style id="deluxe-user-directory-v2">
 #usersPage .page-title{margin-bottom:24px}
