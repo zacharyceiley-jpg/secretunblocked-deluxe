@@ -4351,8 +4351,11 @@ flushDeluxePlayTracking();
     const banMap = Object.fromEntries((bans || []).map(b => [b.user_id,b]));
     const {data:ownedRows,error:ownedError}=await sb.from("user_role_ownership").select("user_id,role");
     if(ownedError)return console.error(ownedError);
+    const {data:baseRoleRows,error:baseRoleError}=await sb.from("user_roles").select("user_id,role");
+    if(baseRoleError)return console.error(baseRoleError);
     const ownedMap=new Map();(ownedRows||[]).forEach(row=>{if(!ownedMap.has(row.user_id))ownedMap.set(row.user_id,[]);ownedMap.get(row.user_id).push(row.role);});
-    adminAllUsers = (data || []).map(u => ({...u,_ban:banMap[u.id] || null,_roles:ownedMap.get(u.id)||[]}));
+    const baseRoleMap=new Map((baseRoleRows||[]).map(row=>[row.user_id,row.role]));
+    adminAllUsers = (data || []).map(u => ({...u,_ban:banMap[u.id] || null,_roles:ownedMap.get(u.id)||[],_baseRole:baseRoleMap.get(u.id)||"user"}));
     renderAdminPublisherGiftUsers();
     renderAdminSpecialRoleGiftUsers();
     renderAdminModerationUsers();
@@ -4368,18 +4371,21 @@ flushDeluxePlayTracking();
     if(users.some(u=>u.id===previous))select.value=previous;
     const status=$("adminRoleManagerCurrent");
     const selected=users.find(u=>u.id===select.value);
-    if(status)status.textContent=selected?"Current roles: "+((selected._roles||[]).join(", ")||"No extra roles"):"Choose a user to view their current roles.";
+    if(status)status.textContent=selected?"Current roles: "+([...(selected._baseRole==="moderator"?["moderator"]:[]),...(selected._roles||[])].join(", ")||"No extra roles"):"Choose a user to view their current roles.";
   }
   async function adminManageUserRole(action){
     if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
     const userId=$("adminRoleManagerUser")?.value,role=$("adminRoleManagerRole")?.value;
-    const status=$("adminRoleManagerStatus"),allowed=["publisher","bugtester","spender","big_spender","og","bug_hunter"];
+    const status=$("adminRoleManagerStatus"),allowed=["publisher","bugtester","spender","big_spender","og","bug_hunter","moderator"];
     if(!userId||!allowed.includes(role)){if(status)status.textContent="Choose a user and a non-admin role.";return;}
     const user=adminAllUsers.find(u=>u.id===userId);
     if(!confirm((action==="grant"?"Grant ":"Remove ")+role.replaceAll("_"," ")+" "+(action==="grant"?"to ":"from ")+(user?.username||"this user")+"?"))return;
     if(status)status.textContent="Updating role…";
     try{
-      if(action==="grant"){
+      if(role==="moderator"){
+        const result=await sb.from("user_roles").upsert({user_id:userId,role:action==="grant"?"moderator":"user"},{onConflict:"user_id"});
+        if(result.error)throw result.error;
+      }else if(action==="grant"){
         const {data,error}=await sb.from("user_role_ownership").select("role").eq("user_id",userId).eq("role",role).maybeSingle();
         if(error)throw error;
         if(!data){const result=await sb.from("user_role_ownership").insert({user_id:userId,role});if(result.error)throw result.error;}
