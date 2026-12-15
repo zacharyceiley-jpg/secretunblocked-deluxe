@@ -4780,8 +4780,23 @@ flushDeluxePlayTracking();
     const root=$("adminImageStorageList");if(!root||currentRole!=="admin")return;
     root.innerHTML='<div class="loading">Loading Deluxe Storage and image sources…</div>';
     try{
-      const {data:objects,error}=await sb.from("storage.objects").select("name,created_at,metadata").eq("bucket_id","deluxe-images").order("created_at",{ascending:false}).limit(500);
-      if(error)throw error;
+      const objects=[];
+      async function scanStorageFolder(folder="",depth=0){
+        if(depth>8)return;
+        let offset=0;
+        while(offset<5000){
+          const {data,error}=await sb.storage.from("deluxe-images").list(folder,{limit:100,offset,sortBy:{column:"created_at",order:"desc"}});
+          if(error)throw error;
+          for(const item of data||[]){
+            const name=folder?folder+"/"+item.name:item.name;
+            if(item.id)objects.push({...item,name});
+            else await scanStorageFolder(name,depth+1);
+          }
+          if(!data||data.length<100)break;
+          offset+=100;
+        }
+      }
+      await scanStorageFolder();
       const safe=async p=>{try{const r=await p;return r.error?[]:(r.data||[]);}catch{return[];}};
       const [games,profiles,themes,friends,badges,groups,nominees,collections,communities,bundles]=await Promise.all([
         safe(sb.from("games").select("title,thumbnail_url,icon_url,title_image_url,game_of_day_banner_url,storage_path,thumbnail_images")),
