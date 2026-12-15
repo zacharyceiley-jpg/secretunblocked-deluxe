@@ -13,7 +13,7 @@
   function categoryFor(title){
     const t=title.toLowerCase();
     if(t.includes("user information"))return "user-info";
-    if(t.includes("word filter")||t.includes("recent messages")||t.includes("friend chat"))return "community";
+    if(t.includes("word filter")||t.includes("recent messages")||t.includes("friend chat")||t.includes("all chat")||t.includes("chat messages"))return "community";
     if(t.includes("suspensions")||t.includes("bans")||t.includes("reports"))return "moderation";
     if(t.includes("game of the day")||t.includes("daily feature")||t.includes("all games")||t.includes("game catalogue")||t.includes("seasonal bundle")||t.includes("games"))return "games";
     if(t.includes("delubux")||t.includes("currency"))return "currency";
