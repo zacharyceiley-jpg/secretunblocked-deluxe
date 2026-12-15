@@ -4345,7 +4345,44 @@ flushDeluxePlayTracking();
     renderAdminPublisherGiftUsers();
     renderAdminSpecialRoleGiftUsers();
     renderAdminModerationUsers();
+    renderAdminRoleManagerUsers();
   }
+
+
+  function renderAdminRoleManagerUsers(){
+    const select=$("adminRoleManagerUser");if(!select)return;
+    const q=String($("adminRoleManagerSearch")?.value||"").trim().toLowerCase(),previous=select.value;
+    const users=(adminAllUsers||[]).filter(u=>String(u.username||"").toLowerCase().includes(q));
+    select.innerHTML='<option value="">Choose a user…</option>'+users.map(u=>'<option value="'+escapeHtml(u.id)+'">'+escapeHtml(u.username||"User")+' · '+escapeHtml((u._roles||[]).join(", ")||"No extra roles")+'</option>').join("");
+    if(users.some(u=>u.id===previous))select.value=previous;
+    const status=$("adminRoleManagerCurrent");
+    const selected=users.find(u=>u.id===select.value);
+    if(status)status.textContent=selected?"Current roles: "+((selected._roles||[]).join(", ")||"No extra roles"):"Choose a user to view their current roles.";
+  }
+  async function adminManageUserRole(action){
+    if(currentRole!=="admin"||!currentUser)return alert("Admin access required.");
+    const userId=$("adminRoleManagerUser")?.value,role=$("adminRoleManagerRole")?.value;
+    const status=$("adminRoleManagerStatus"),allowed=["publisher","bugtester","spender","big_spender","og","bug_hunter"];
+    if(!userId||!allowed.includes(role)){if(status)status.textContent="Choose a user and a non-admin role.";return;}
+    const user=adminAllUsers.find(u=>u.id===userId);
+    if(!confirm((action==="grant"?"Grant ":"Remove ")+role.replaceAll("_"," ")+" "+(action==="grant"?"to ":"from ")+(user?.username||"this user")+"?"))return;
+    if(status)status.textContent="Updating role…";
+    try{
+      if(action==="grant"){
+        const {data,error}=await sb.from("user_role_ownership").select("role").eq("user_id",userId).eq("role",role).maybeSingle();
+        if(error)throw error;
+        if(!data){const result=await sb.from("user_role_ownership").insert({user_id:userId,role});if(result.error)throw result.error;}
+      }else{
+        const result=await sb.from("user_role_ownership").delete().eq("user_id",userId).eq("role",role);
+        if(result.error)throw result.error;
+      }
+      if(userId===currentUser.id)await loadCurrentProfile();
+      await loadAdminUserTools();
+      if(status)status.textContent="Role "+(action==="grant"?"granted.":"removed.")+" Current roles refreshed.";
+    }catch(error){if(status)status.textContent="Could not update role: "+(error.message||error);}
+  }
+  window.renderAdminRoleManagerUsers=renderAdminRoleManagerUsers;
+  window.adminManageUserRole=adminManageUserRole;
 
   async function suspendUser(id){
     if (currentRole !== "admin" || id === currentUser?.id) return;
