@@ -12,6 +12,17 @@
   <link rel="icon" href="deluxe-icon.svg" type="image/svg+xml">
   <title>Secret Unblocked Deluxe</title>
   <style>
+    body.admin-standalone .deluxe-topbar,
+    body.admin-standalone #deluxeSidebar { display:none !important; }
+    body.admin-standalone #app { margin:0 !important; padding:24px !important; max-width:none !important; }
+    body.admin-standalone #adminPage { display:block !important; }
+    body.admin-standalone #adminPage.page:not(.active) { display:none !important; }
+    @media(max-width:700px){body.admin-standalone #app{padding:12px!important}}
+  </style>
+  <script>
+    if (new URLSearchParams(location.search).get("adminMode") === "1") document.documentElement.classList.add("admin-standalone");
+  </script>
+  <style>
 *{box-sizing:border-box}
 :root{
   --bg:#0c0e12;--panel:#14171d;--panel2:#1a1e26;--line:#292e38;
@@ -2153,6 +2164,11 @@ function loadFromDeluxe(onLoaded) {
       }
     }
     updateAccountUI();
+    if (new URLSearchParams(location.search).get("adminMode") === "1") {
+      document.body.classList.add("admin-standalone");
+      showPage("admin");
+      if (!currentUser) openAuth("login");
+    }
     if (currentUser) {
       loadUserInbox();
       updateUnreadBadge().catch(err=>console.warn("Unread count refresh failed:",err));
