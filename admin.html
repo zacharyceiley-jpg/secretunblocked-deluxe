@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111318">
+  <title>Admin Panel 3.0 · Secret Unblocked Deluxe</title>
+  <style>
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c0e12;color:#f4f6fa;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    .admin-frame{display:block;width:100%;height:100%;border:0;background:#0c0e12}
+    .loading{position:fixed;inset:0;display:grid;place-items:center;background:#0c0e12;color:#c9cddd;pointer-events:none}
+  </style>
+</head>
+<body>
+  <!-- Transitional Admin Panel 3.0 shell: the existing Deluxe admin UI and auth runtime
+       are intentionally hosted inside the frame until their shared dependencies are
+       extracted and verified. Nothing in the old panel is deleted during this phase. -->
+  <iframe class="admin-frame" title="Secret Unblocked Deluxe Admin Panel" src="./index.html?adminMode=1"></iframe>
+</body>
+</html>
