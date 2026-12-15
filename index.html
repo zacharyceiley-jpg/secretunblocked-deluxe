@@ -1084,7 +1084,7 @@ function loadFromDeluxe(onLoaded) {
             <p class="small-note">OG and Bug Hunter are Admin-granted ranks. Both can add, publish, edit and remove games. Bug Hunter has higher rank priority than OG.</p>
             <label for="adminSpecialRoleGiftSearch">Search users<input id="adminSpecialRoleGiftSearch" type="search" placeholder="Search usernames…" oninput="renderAdminSpecialRoleGiftUsers()"></label>
             <label for="adminSpecialRoleGiftUser">Recipient<select id="adminSpecialRoleGiftUser"><option value="">Loading users…</option></select></label>
-            <label for="adminSpecialRoleGiftRole">Rank<select id="adminSpecialRoleGiftRole"><option value="og">OG</option><option value="bug_hunter">Bug Hunter</option></select></label>
+            <label for="adminSpecialRoleGiftRole">Rank<select id="adminSpecialRoleGiftRole"><option value="og">OG</option><option value="bug_hunter">Bug Hunter</option><option value="moderator">Moderator</option></select></label>
             <button class="primary" id="adminGiftSpecialRoleButton" type="button" onclick="giftAdminSpecialRole()">Gift rank</button>
             <div id="adminSpecialRoleGiftStatus" class="auth-message" role="status" aria-live="polite"></div>
           </div>
@@ -4367,7 +4367,7 @@ flushDeluxePlayTracking();
     const select=$("adminRoleManagerUser");if(!select)return;
     const q=String($("adminRoleManagerSearch")?.value||"").trim().toLowerCase(),previous=select.value;
     const users=(adminAllUsers||[]).filter(u=>String(u.username||"").toLowerCase().includes(q));
-    select.innerHTML='<option value="">Choose a user…</option>'+users.map(u=>'<option value="'+escapeHtml(u.id)+'">'+escapeHtml(u.username||"User")+' · '+escapeHtml((u._roles||[]).join(", ")||"No extra roles")+'</option>').join("");
+    select.innerHTML='<option value="">Choose a user…</option>'+users.map(u=>'<option value="'+escapeHtml(u.id)+'">'+escapeHtml(u.username||"User")+' · '+escapeHtml([...(u._baseRole==="moderator"?["moderator"]:[]),...(u._roles||[])].join(", ")||"No extra roles")+'</option>').join("");
     if(users.some(u=>u.id===previous))select.value=previous;
     const status=$("adminRoleManagerCurrent");
     const selected=users.find(u=>u.id===select.value);
