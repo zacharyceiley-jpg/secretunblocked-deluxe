@@ -1054,7 +1054,7 @@ function loadFromDeluxe(onLoaded) {
         <p>Your account does not currently have the admin role.</p>
       </div>
 
-      <div id="adminDashboard" class="hidden">\n        <article class="feature" style="margin:0 0 20px"><h3>Image storage</h3><p>Newly saved images are copied to Supabase Storage. Migrate existing Deluxe images here.</p><button id="migrateDeluxeImagesButton" class="secondary" type="button" onclick="runDeluxeImageMigration()">Migrate existing images to Supabase</button></article>
+      <div id="adminDashboard" class="hidden">\n        <article class="feature" style="margin:0 0 20px"><h3>Image Storage</h3><p>Search stored images, see which Deluxe feature uses each file, rename files, delete files, or migrate existing images into Supabase Storage.</p><button id="migrateDeluxeImagesButton" class="secondary" type="button" onclick="runDeluxeImageMigration()">Migrate existing images to Supabase</button><div class="section-heading" style="margin-top:20px"><div><p class="eyebrow">DELUXE STORAGE</p><h2>Stored images</h2></div><button class="secondary" type="button" onclick="loadAdminImageStorage()">Refresh images</button></div><label>Search images or source<input id="adminImageStorageSearch" type="search" oninput="renderAdminImageStorage()" placeholder="Search filename, game, profile, theme…"></label><p class="small-note" id="adminImageStorageCount">Loading stored files…</p><div id="adminImageStorageList" class="user-grid"><div class="loading">Loading images…</div></div></article>
         <div class="feature-grid" style="margin-bottom:22px">
           <article class="feature"><span>👥</span><h3 id="adminUserCount">—</h3><p>Registered users</p></article>
           <article class="feature"><span>🎮</span><h3 id="adminGameCount">—</h3><p>Total games</p></article>
@@ -1123,6 +1123,16 @@ function loadFromDeluxe(onLoaded) {
           <label for="adminFriendChatSearch">Search conversations<input id="adminFriendChatSearch" type="search" placeholder="Search either username…" oninput="renderAdminFriendChats()"></label>
           <div id="adminFriendChatStatus" class="auth-message" role="status"></div>
           <div id="adminFriendChatList" class="friend-chat-admin-list"><div class="loading">Load the Community tab to view conversations.</div></div>
+        </div>
+
+        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">COMMUNITY MODERATION</p><h2>All chat messages</h2></div><button class="secondary" type="button" onclick="loadAdminAllChatMessages()">Refresh chats</button></div>
+        <div class="game-uploader">
+          <div class="admin-tools-grid" style="grid-template-columns:minmax(0,1fr) 180px;align-items:end">
+            <label>Search message text<input id="adminAllChatSearch" type="search" placeholder="Search community or friend messages…" oninput="loadAdminAllChatMessages()"></label>
+            <label>Chat type<select id="adminAllChatType" onchange="loadAdminAllChatMessages()"><option value="all">All chats</option><option value="community">Community / game chats</option><option value="friend">Friend chats</option></select></label>
+          </div>
+          <p class="small-note">Searches game/community chat, direct messages and friend chat. Admins can remove individual messages.</p>
+          <div id="adminAllChatResults"><div class="loading">Loading chat messages…</div></div>
         </div>
 
         <div class="section-heading">
@@ -1201,12 +1211,14 @@ function loadFromDeluxe(onLoaded) {
         </div>
 
 
-        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">CURRENCY</p><h2>Grant Delubux</h2></div></div>
+        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">CURRENCY</p><h2>Grant or remove Delubux</h2></div></div>
         <div class="game-uploader"><div class="game-form">
           <label for="adminDelubuxUser">User<select id="adminDelubuxUser"><option value="">Select a user…</option></select></label>
+          <label for="adminDelubuxAction">Adjustment<select id="adminDelubuxAction"><option value="grant">Grant Delubux</option><option value="remove">Remove Delubux</option></select></label>
           <label for="adminDelubuxAmount">Amount<input id="adminDelubuxAmount" type="number" min="1" max="100000" value="10"></label>
-          <button class="primary" type="button" onclick="adminGrantDelubux()">Grant Delubux</button>
-          <div id="adminDelubuxStatus" class="auth-message"></div>
+          <label for="adminDelubuxReason">Reason (optional)<input id="adminDelubuxReason" maxlength="120" placeholder="Admin adjustment"></label>
+          <button class="primary" id="adminAdjustDelubuxButton" type="button" onclick="adminAdjustDelubux()">Apply adjustment</button>
+          <div id="adminDelubuxStatus" class="auth-message" role="status" aria-live="polite"></div>
         </div></div>
 
         <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">THEMES</p><h2>Gift a user-created theme</h2></div></div>
@@ -1242,6 +1254,13 @@ function loadFromDeluxe(onLoaded) {
             <button class="primary" id="adminGiftThemeButton" type="button" onclick="giftAdminTheme()">Gift Theme</button>
             <div id="adminThemeGiftStatus" class="auth-message" role="status" aria-live="polite"></div>
           </div>
+        </div>
+
+        <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">THEME MANAGEMENT</p><h2>Manage creator themes</h2></div><button class="secondary" type="button" onclick="loadAdminCreatorThemes()">Refresh themes</button></div>
+        <div class="game-uploader">
+          <p class="small-note">Edit creator theme names, colours and background images, or remove a theme. Deleting a theme also removes its ownership and unlock records; the creator's game stays published.</p>
+          <label>Search themes or creators<input id="adminCreatorThemeSearch" type="search" oninput="renderAdminCreatorThemes()" placeholder="Search theme, game or creator…"></label>
+          <div id="adminCreatorThemeList" class="user-grid"><div class="loading">Loading creator themes…</div></div>
         </div>
 
         <div class="section-heading" style="margin-top:30px"><div><p class="eyebrow">COMMUNITY SAFETY</p><h2>User reports</h2><p class="small-note">Showing the 3 newest reports.</p></div><button class="secondary" id="adminRemoveOldestReport" type="button" onclick="deleteOldestUserReport()">Remove oldest report</button></div>
