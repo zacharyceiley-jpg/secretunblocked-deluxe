@@ -1336,7 +1336,7 @@ function loadFromDeluxe(onLoaded) {
     <div class="modal-backdrop" data-close-auth></div>
     <div class="modal-card">
       <button class="modal-close" data-close-auth>×</button>
-      <div class="auth-tabs">
+      <div class="auth-tabs" id="authTabs">
         <button class="auth-tab active" data-auth-tab="login">Log In</button>
         <button class="auth-tab" data-auth-tab="signup">Sign Up</button>
       </div>
@@ -1349,7 +1349,27 @@ function loadFromDeluxe(onLoaded) {
         <label>Password</label>
         <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
         <button id="loginSubmit" class="primary full">Log In</button>
-        <button id="resetPassword" class="text-button">Forgot your password?</button>
+        <button id="resetPassword" class="text-button" type="button">Forgot your password?</button>
+      </div>
+
+      <div id="passwordResetRequestForm" class="auth-form hidden">
+        <p class="eyebrow">ACCOUNT RECOVERY</p>
+        <h2>Reset your password</h2>
+        <p class="small-note">Enter the email address linked to your Deluxe account. We'll send you a secure reset link.</p>
+        <label for="resetEmail">Email</label>
+        <input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com">
+        <button id="sendPasswordReset" class="primary full" type="button">Send reset link</button>
+        <button id="backToLoginFromReset" class="text-button" type="button">Back to log in</button>
+      </div>
+
+      <div id="passwordResetUpdateForm" class="auth-form hidden">
+        <p class="eyebrow">SECURE ACCOUNT RECOVERY</p>
+        <h2>Choose a new password</h2>
+        <label for="newPassword">New password</label>
+        <input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+        <label for="confirmNewPassword">Confirm new password</label>
+        <input id="confirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter it again">
+        <button id="saveNewPassword" class="primary full" type="button">Update password</button>
       </div>
 
       <div id="signupForm" class="auth-form hidden">
@@ -2834,13 +2854,47 @@ function loadFromDeluxe(onLoaded) {
     if (message) message.textContent = remove ? "Avatar removed from your profile." : "Avatar saved and synced to your account.";
   }
 
+  function showStandardAuthForms(){
+    $("authTabs").hidden = false;
+    $("deviceAccounts").hidden = false;
+    $("loginForm").classList.add("hidden");
+    $("signupForm").classList.add("hidden");
+    $("passwordResetRequestForm").classList.add("hidden");
+    $("passwordResetUpdateForm").classList.add("hidden");
+  }
+
   function switchAuthTab(tab){
+    showStandardAuthForms();
     document.querySelectorAll(".auth-tab").forEach(b =>
       b.classList.toggle("active", b.dataset.authTab === tab)
     );
     $("loginForm").classList.toggle("hidden", tab !== "login");
     $("signupForm").classList.toggle("hidden", tab !== "signup");
     setAuthMessage("");
+  }
+
+  function showPasswordResetRequest(){
+    $("authTabs").hidden = true;
+    $("deviceAccounts").hidden = true;
+    $("loginForm").classList.add("hidden");
+    $("signupForm").classList.add("hidden");
+    $("passwordResetUpdateForm").classList.add("hidden");
+    $("passwordResetRequestForm").classList.remove("hidden");
+    $("resetEmail").value = $("loginEmail").value.trim();
+    setAuthMessage("");
+    $("resetEmail").focus();
+  }
+
+  function showPasswordResetUpdate(){
+    openModal("authModal");
+    $("authTabs").hidden = true;
+    $("deviceAccounts").hidden = true;
+    $("loginForm").classList.add("hidden");
+    $("signupForm").classList.add("hidden");
+    $("passwordResetRequestForm").classList.add("hidden");
+    $("passwordResetUpdateForm").classList.remove("hidden");
+    setAuthMessage("Choose a new password for your Deluxe account.");
+    $("newPassword").focus();
   }
 
   async function login(){
@@ -2917,14 +2971,62 @@ function loadFromDeluxe(onLoaded) {
     }
   }
 
-  async function resetPassword(){
-    if (!sb) return setAuthMessage("Add your Supabase URL and anon key first.", true);
-    const email = $("loginEmail").value.trim();
-    if (!email) return setAuthMessage("Enter your email first.", true);
+  function resetPassword(){
+    showPasswordResetRequest();
+  }
 
-    const redirectTo = location.href.split("#")[0];
-    const {error} = await sb.auth.resetPasswordForEmail(email,{redirectTo});
-    setAuthMessage(error ? error.message : "Password reset email sent.");
+  async function sendPasswordReset(){
+    if (!sb) return setAuthMessage("Deluxe account services are unavailable. Please try again later.", true);
+    const email = $("resetEmail").value.trim();
+    if (!email) return setAuthMessage("Enter the email address for your Deluxe account.", true);
+    const button = $("sendPasswordReset");
+    button.disabled = true;
+    setAuthMessage("Sending your secure reset link…");
+    try {
+      // Always return recovery links to the main Deluxe landing page on the
+      // same deployment the user requested the email from.
+      const basePath = location.hostname === "zacharyceiley-jpg.github.io"
+        ? "/secretunblocked-deluxe/"
+        : "/";
+      const redirectTo = new URL(basePath, location.origin).toString();
+      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
+      if (error) throw error;
+      // Keep the response generic so the page does not reveal whether an
+      // email address belongs to a registered account.
+      setAuthMessage("If a Deluxe account uses that email, a reset link has been sent. Check your inbox and spam folder.");
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      setAuthMessage(error?.message || "Couldn't send the reset email. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function saveNewPassword(){
+    if (!sb) return setAuthMessage("Deluxe account services are unavailable. Please try again later.", true);
+    const password = $("newPassword").value;
+    const confirmation = $("confirmNewPassword").value;
+    if (password.length < 8) return setAuthMessage("Your new password must be at least 8 characters.", true);
+    if (password !== confirmation) return setAuthMessage("The passwords don't match. Please check them and try again.", true);
+    const button = $("saveNewPassword");
+    button.disabled = true;
+    setAuthMessage("Updating your password…");
+    try {
+      const {error} = await sb.auth.updateUser({password});
+      if (error) throw error;
+      $("newPassword").value = "";
+      $("confirmNewPassword").value = "";
+      const {data,error:sessionError} = await sb.auth.getSession();
+      if (sessionError) throw sessionError;
+      if (data?.session) await refreshSession(data.session, true);
+      setAuthMessage("Your password has been updated successfully. You're signed in to Deluxe.");
+      setTimeout(() => closeModal("authModal"), 1800);
+    } catch (error) {
+      console.error("Password update failed:", error);
+      setAuthMessage(error?.message || "Couldn't update your password. Request a new reset link and try again.", true);
+    } finally {
+      button.disabled = false;
+    }
   }
 
   async function logout(){
@@ -5290,6 +5392,9 @@ flushDeluxePlayTracking();
   renderDeviceAccounts();
   $("signupSubmit").onclick = signup;
   $("resetPassword").onclick = resetPassword;
+  $("sendPasswordReset").onclick = sendPasswordReset;
+  $("backToLoginFromReset").onclick = () => switchAuthTab("login");
+  $("saveNewPassword").onclick = saveNewPassword;
   $("avatarImageUrl")?.addEventListener("input", () => {
     const preview = $("avatarCustomizerPreview");
     const url = safeAvatarUrl($("avatarImageUrl").value);
@@ -5326,7 +5431,12 @@ flushDeluxePlayTracking();
     // Supabase emits INITIAL_SESSION with the session restored from browser
     // storage. Use that event (and later auth events) as the single source of
     // truth instead of racing it with a second getSession() startup request.
-    sb.auth.onAuthStateChange((_event, session) => {
+    sb.auth.onAuthStateChange((event, session) => {
+      // Recovery links create a short-lived recovery session. Show the
+      // password form only for that explicit Supabase recovery event.
+      if (event === "PASSWORD_RECOVERY") {
+        showPasswordResetUpdate();
+      }
       // Defer work until Supabase releases its internal auth lock.
       setTimeout(() => {
         refreshSession(session, true).catch(err => console.error("Session refresh error:", err));
