@@ -1064,6 +1064,18 @@ function loadFromDeluxe(onLoaded) {
 
 
         <div class="section-heading" style="margin-top:30px">
+          <div><p class="eyebrow">PLATFORM CONTROLS</p><h2>Maintenance Mode</h2></div>
+        </div>
+        <div class="game-uploader">
+          <div class="game-form">
+            <p class="small-note">Temporarily pause new sign-ins for up to 20 minutes. Existing sessions and verified password recovery remain available. No accounts are banned or changed.</p>
+            <label for="adminMaintenanceAltUsername">Alternate account username (optional)<input id="adminMaintenanceAltUsername" type="text" maxlength="24" autocomplete="off" placeholder="Your alternate Deluxe username"></label>
+            <div class="admin-actions"><button class="primary" id="adminStartMaintenance" type="button">Start 20-minute maintenance</button><button class="secondary" id="adminRefreshMaintenance" type="button">Refresh status</button></div>
+            <p id="adminMaintenanceStatus" class="auth-message" role="status" aria-live="polite">Checking maintenance status…</p>
+            <p class="small-note">One-time setup: in Supabase Dashboard → Authentication → Hooks, enable the Custom Access Token hook and select <code>public.custom_access_token_hook</code>. Until enabled, this database timer will not block sign-ins.</p>
+          </div>
+        </div>
+        <div class="section-heading" style="margin-top:30px">
           <div><p class="eyebrow">ROLE MANAGEMENT</p><h2>Gift Publisher access</h2></div>
         </div>
         <div class="game-uploader">
@@ -5067,6 +5079,45 @@ flushDeluxePlayTracking();
   window.loadAdminImageStorage=loadAdminImageStorage;window.renderAdminImageStorage=renderAdminImageStorage;
   window.renameAdminStorageImage=renameAdminStorageImage;window.deleteAdminStorageImage=deleteAdminStorageImage;
 
+  async function loadAdminMaintenanceStatus(){
+    const status=$("adminMaintenanceStatus");
+    if(!status || !sb || currentRole!=="admin") return;
+    const {data,error}=await sb.rpc("admin_get_deluxe_maintenance_status");
+    if(error){status.textContent="Maintenance status unavailable: "+error.message;return;}
+    const state=typeof data==="string"?JSON.parse(data):data;
+    if(state?.active && state.active_until){
+      status.textContent="Maintenance is ACTIVE until "+new Date(state.active_until).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+". Your admin account and approved alternate account can sign in.";
+      status.style.color="#fbbf24";
+    }else{
+      status.textContent="Maintenance is OFF. All accounts can sign in normally.";
+      status.style.color="var(--muted)";
+    }
+  }
+
+  async function startAdminMaintenance(){
+    if(currentRole!=="admin" || !currentUser) return;
+    const button=$("adminStartMaintenance");
+    const status=$("adminMaintenanceStatus");
+    const altUsername=$("adminMaintenanceAltUsername")?.value.trim()||null;
+    if(button) button.disabled=true;
+    if(status) status.textContent="Starting the 20-minute maintenance window…";
+    try{
+      const {data,error}=await sb.rpc("admin_set_deluxe_maintenance",{p_alt_username:altUsername});
+      if(error) throw error;
+      const state=typeof data==="string"?JSON.parse(data):data;
+      if($("adminMaintenanceAltUsername")) $("adminMaintenanceAltUsername").value="";
+      if(status){
+        status.textContent="Maintenance started. It will automatically end at "+new Date(state.active_until).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})+".";
+        status.style.color="#fbbf24";
+      }
+      await loadAdminMaintenanceStatus();
+    }catch(error){
+      if(status){status.textContent=error.message||"Could not start maintenance mode.";status.style.color="#ff7b7b";}
+    }finally{
+      if(button) button.disabled=false;
+    }
+  }
+
   async function loadAdminPanel(){
     const access = $("adminAccessMessage");
     const dashboard = $("adminDashboard");
@@ -5079,6 +5130,7 @@ flushDeluxePlayTracking();
 
     access.classList.add("hidden");
     dashboard.classList.remove("hidden");
+    await loadAdminMaintenanceStatus();
     if (window.initDeluxeAdminV2) window.initDeluxeAdminV2();
     await loadAdminUserTools();
     renderAdminCreatedThemeGiftUsers();
@@ -5447,6 +5499,8 @@ flushDeluxePlayTracking();
     try { await logout(); } finally { button.disabled = !currentUser; }
   });
   $("adminRefresh").onclick = loadAdminPanel;
+  $("adminStartMaintenance")?.addEventListener("click", startAdminMaintenance);
+  $("adminRefreshMaintenance")?.addEventListener("click", loadAdminMaintenanceStatus);
   $("inboxRefresh").onclick = loadInbox;
   $("inboxMarkAllRead").onclick = markAllInboxRead;
   $("adminModerationSearch").oninput = renderAdminModerationUsers;
