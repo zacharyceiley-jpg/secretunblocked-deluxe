@@ -1355,10 +1355,15 @@ function loadFromDeluxe(onLoaded) {
       <div id="passwordResetRequestForm" class="auth-form hidden">
         <p class="eyebrow">ACCOUNT RECOVERY</p>
         <h2>Reset your password</h2>
-        <p class="small-note">Enter the email address linked to your Deluxe account. We'll send you a secure reset link.</p>
+        <p class="small-note">Enter your Deluxe account email. We'll send a one-time verification code.</p>
         <label for="resetEmail">Email</label>
         <input id="resetEmail" type="email" autocomplete="email" placeholder="you@example.com">
-        <button id="sendPasswordReset" class="primary full" type="button">Send reset link</button>
+        <button id="sendPasswordReset" class="primary full" type="button">Send verification code</button>
+        <div id="passwordResetCodeStep" class="hidden">
+          <label for="resetCode">6-digit email code</label>
+          <input id="resetCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="Enter code">
+          <button id="verifyPasswordResetCode" class="primary full" type="button">Verify code</button>
+        </div>
         <button id="backToLoginFromReset" class="text-button" type="button">Back to log in</button>
       </div>
 
@@ -2861,6 +2866,7 @@ function loadFromDeluxe(onLoaded) {
     $("signupForm").classList.add("hidden");
     $("passwordResetRequestForm").classList.add("hidden");
     $("passwordResetUpdateForm").classList.add("hidden");
+    $("passwordResetCodeStep").classList.add("hidden");
   }
 
   function switchAuthTab(tab){
@@ -2873,13 +2879,18 @@ function loadFromDeluxe(onLoaded) {
     setAuthMessage("");
   }
 
+  let passwordRecoveryVerified = false;
+
   function showPasswordResetRequest(){
+    passwordRecoveryVerified = false;
     $("authTabs").hidden = true;
     $("deviceAccounts").hidden = true;
     $("loginForm").classList.add("hidden");
     $("signupForm").classList.add("hidden");
     $("passwordResetUpdateForm").classList.add("hidden");
     $("passwordResetRequestForm").classList.remove("hidden");
+    $("passwordResetCodeStep").classList.add("hidden");
+    $("resetCode").value = "";
     $("resetEmail").value = $("loginEmail").value.trim();
     setAuthMessage("");
     $("resetEmail").focus();
@@ -2981,19 +2992,40 @@ function loadFromDeluxe(onLoaded) {
     if (!email) return setAuthMessage("Enter the email address for your Deluxe account.", true);
     const button = $("sendPasswordReset");
     button.disabled = true;
-    setAuthMessage("Sending your secure reset link…");
+    setAuthMessage("Sending your verification code…");
     try {
-      // Always return recovery links to the main Deluxe landing page on the
-      // same deployment the user requested the email from.
-      const redirectTo = "https://zacharyceiley-jpg.github.io/secretunblocked-deluxe/reset-password.html";
-      const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
+      // Request a recovery OTP. No redirect URL is used; recovery stays on Deluxe.
+      const {error} = await sb.auth.resetPasswordForEmail(email);
       if (error) throw error;
-      // Keep the response generic so the page does not reveal whether an
-      // email address belongs to a registered account.
-      setAuthMessage("If a Deluxe account uses that email, a reset link has been sent. Check your inbox and spam folder.");
+      $("passwordResetCodeStep").classList.remove("hidden");
+      setAuthMessage("If a Deluxe account uses that email, a verification code has been sent. Check your inbox and spam folder.");
+      $("resetCode").focus();
     } catch (error) {
       console.error("Password reset request failed:", error);
-      setAuthMessage(error?.message || "Couldn't send the reset email. Please try again.", true);
+      setAuthMessage(error?.message || "Couldn't send the verification code. Please try again.", true);
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function verifyPasswordResetCode(){
+    if (!sb) return setAuthMessage("Deluxe account services are unavailable. Please try again later.", true);
+    const email = $("resetEmail").value.trim();
+    const token = $("resetCode").value.trim();
+    if (!email) return setAuthMessage("Enter your Deluxe account email.", true);
+    if (!/^\d{6}$/.test(token)) return setAuthMessage("Enter the 6-digit code from your email.", true);
+    const button = $("verifyPasswordResetCode");
+    button.disabled = true;
+    setAuthMessage("Verifying your code…");
+    try {
+      const {data,error} = await sb.auth.verifyOtp({email, token, type:"recovery"});
+      if (error) throw error;
+      if (!data?.session) throw new Error("The code couldn't be verified. Please request a new one.");
+      passwordRecoveryVerified = true;
+      showPasswordResetUpdate();
+    } catch (error) {
+      console.error("Password reset code verification failed:", error);
+      setAuthMessage(error?.message || "That code is invalid or expired. Request a new one and try again.", true);
     } finally {
       button.disabled = false;
     }
@@ -3001,6 +3033,7 @@ function loadFromDeluxe(onLoaded) {
 
   async function saveNewPassword(){
     if (!sb) return setAuthMessage("Deluxe account services are unavailable. Please try again later.", true);
+    if (!passwordRecoveryVerified) return setAuthMessage("Verify the email code before choosing a new password.", true);
     const password = $("newPassword").value;
     const confirmation = $("confirmNewPassword").value;
     if (password.length < 8) return setAuthMessage("Your new password must be at least 8 characters.", true);
@@ -3013,6 +3046,7 @@ function loadFromDeluxe(onLoaded) {
       if (error) throw error;
       $("newPassword").value = "";
       $("confirmNewPassword").value = "";
+      passwordRecoveryVerified = false;
       const {data,error:sessionError} = await sb.auth.getSession();
       if (sessionError) throw sessionError;
       if (data?.session) await refreshSession(data.session, true);
@@ -5390,6 +5424,7 @@ flushDeluxePlayTracking();
   $("signupSubmit").onclick = signup;
   $("resetPassword").onclick = resetPassword;
   $("sendPasswordReset").onclick = sendPasswordReset;
+  $("verifyPasswordResetCode").onclick = verifyPasswordResetCode;
   $("backToLoginFromReset").onclick = () => switchAuthTab("login");
   $("saveNewPassword").onclick = saveNewPassword;
   $("avatarImageUrl")?.addEventListener("input", () => {
@@ -5432,6 +5467,7 @@ flushDeluxePlayTracking();
       // Recovery links create a short-lived recovery session. Show the
       // password form only for that explicit Supabase recovery event.
       if (event === "PASSWORD_RECOVERY") {
+        passwordRecoveryVerified = true;
         showPasswordResetUpdate();
       }
       // Defer work until Supabase releases its internal auth lock.
