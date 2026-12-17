@@ -2985,10 +2985,9 @@ function loadFromDeluxe(onLoaded) {
     try {
       // Always return recovery links to the main Deluxe landing page on the
       // same deployment the user requested the email from.
-      const basePath = location.hostname === "zacharyceiley-jpg.github.io"
-        ? "/secretunblocked-deluxe/"
-        : "/";
-      const redirectTo = new URL(basePath, location.origin).toString();
+      const redirectTo = location.hostname === "zacharyceiley-jpg.github.io"
+        ? "https://zacharyceiley-jpg.github.io/secretunblocked-deluxe/reset-password.html"
+        : "https://secretunblocked-deluxe.zachary-ceiley.workers.dev/reset-password.html";
       const {error} = await sb.auth.resetPasswordForEmail(email, {redirectTo});
       if (error) throw error;
       // Keep the response generic so the page does not reveal whether an
