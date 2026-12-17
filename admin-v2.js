@@ -8,10 +8,12 @@
     {id:"moderation",label:"Moderation",icon:"⬡",desc:"Review user reports, account restrictions and moderation actions."},
     {id:"currency",label:"Delubux",icon:"◈",desc:"Manage balances and platform currency."},
     {id:"themes",label:"Themes",icon:"◐",desc:"Gift and manage exclusive theme rewards."},
-    {id:"storage",label:"Image Storage",icon:"▧",desc:"Manage Deluxe image hosting and migration."}
+    {id:"storage",label:"Image Storage",icon:"▧",desc:"Manage Deluxe image hosting and migration."},
+    {id:"maintenance",label:"Maintenance",icon:"⏱",desc:"Temporarily pause new sign-ins without changing user accounts."}
   ];
   function categoryFor(title){
     const t=title.toLowerCase();
+    if(t.includes("maintenance"))return "maintenance";
     if(t.includes("user information"))return "user-info";
     if(t.includes("word filter")||t.includes("recent messages")||t.includes("friend chat")||t.includes("all chat")||t.includes("chat messages"))return "community";
     if(t.includes("suspensions")||t.includes("bans")||t.includes("reports"))return "moderation";
