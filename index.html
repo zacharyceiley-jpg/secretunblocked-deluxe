@@ -841,6 +841,16 @@ body.light-mode #marketplacePage .seasonal-bundle-card{background:linear-gradien
       </div>
       <div class="section-heading" style="margin-top:36px"><div><p class="eyebrow">ACCOUNT SYNC</p><h2>Saved to your account</h2></div></div>
       <p class="settings-note">Unlocks and theme selection are stored on your signed-in Deluxe profile, not in this browser's local storage. Sign in before unlocking or applying a theme to keep it synced.</p>
+      <div class="section-heading" style="margin-top:36px"><div><p class="eyebrow">ACCOUNT SECURITY</p><h2>Change password</h2></div></div>
+      <article class="exclusive-theme-card" style="margin-bottom:28px"><div class="exclusive-theme-body">
+        <p class="settings-note">Choose a new password for your signed-in Deluxe account. Use at least 8 characters.</p>
+        <label for="settingsNewPassword">New password</label>
+        <input id="settingsNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter new password" style="display:block;width:100%;margin:7px 0 14px">
+        <label for="settingsConfirmNewPassword">Confirm new password</label>
+        <input id="settingsConfirmNewPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Enter it again" style="display:block;width:100%;margin:7px 0 14px">
+        <button id="settingsChangePasswordButton" class="primary" type="button">Update password</button>
+        <div id="settingsChangePasswordMessage" class="theme-message" role="status" aria-live="polite"></div>
+      </div></article>
       <div class="section-heading" style="margin-top:36px"><div><p class="eyebrow">PROFILE</p><h2>Avatar customiser</h2></div></div>
       <article class="exclusive-theme-card" style="margin-bottom:28px"><div class="exclusive-theme-body">
         <p class="settings-note">Paste a direct image address to use it as your Deluxe profile picture. Your avatar will sync across devices and appear around the site.</p>
@@ -2834,6 +2844,39 @@ function loadFromDeluxe(onLoaded) {
     if (message && !currentUser) message.textContent = "Sign in to customise your avatar.";
     if ($("saveAvatarButton")) $("saveAvatarButton").disabled = !currentUser;
     if ($("clearAvatarButton")) $("clearAvatarButton").disabled = !currentUser || !url;
+  }
+
+  async function changePasswordFromSettings(){
+    const message = $("settingsChangePasswordMessage");
+    const button = $("settingsChangePasswordButton");
+    const password = $("settingsNewPassword")?.value || "";
+    const confirmation = $("settingsConfirmNewPassword")?.value || "";
+    if (!sb || !currentUser) {
+      if (message) message.textContent = "Sign in to change your password.";
+      return;
+    }
+    if (password.length < 8) {
+      if (message) message.textContent = "Your new password must be at least 8 characters.";
+      return;
+    }
+    if (password !== confirmation) {
+      if (message) message.textContent = "The passwords don't match. Please check them and try again.";
+      return;
+    }
+    if (button) button.disabled = true;
+    if (message) message.textContent = "Updating your password…";
+    try {
+      const {error} = await sb.auth.updateUser({password});
+      if (error) throw error;
+      $("settingsNewPassword").value = "";
+      $("settingsConfirmNewPassword").value = "";
+      if (message) message.textContent = "Your password has been updated successfully.";
+    } catch (error) {
+      console.error("Settings password update failed:", error);
+      if (message) message.textContent = error?.message || "Couldn't update your password. Please sign in again and retry.";
+    } finally {
+      if (button) button.disabled = false;
+    }
   }
 
   async function saveAvatarUrl(remove=false) {
@@ -5486,6 +5529,7 @@ flushDeluxePlayTracking();
     preview.innerHTML = url ? '<img class="avatar-preview-image" src="' + escapeHtml(url) + '" alt="Avatar preview">' : escapeHtml(initials(currentProfile?.username || currentUser?.email || "User"));
   });
   $("saveAvatarButton")?.addEventListener("click", () => saveAvatarUrl(false));
+  $("settingsChangePasswordButton")?.addEventListener("click", changePasswordFromSettings);
   $("clearAvatarButton")?.addEventListener("click", () => {
     $("avatarImageUrl").value = "";
     saveAvatarUrl(true);
