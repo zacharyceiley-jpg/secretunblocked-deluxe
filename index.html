@@ -2995,7 +2995,7 @@ function loadFromDeluxe(onLoaded) {
     setAuthMessage("Sending your verification code…");
     try {
       // Request a recovery OTP. No redirect URL is used; recovery stays on Deluxe.
-      const {error} = await sb.auth.resetPasswordForEmail(email);
+      const {error} = await sb.auth.resetPasswordForEmail(email, { redirectTo: "https://zacharyceiley-jpg.github.io/secretunblocked-deluxe/" });
       if (error) throw error;
       $("passwordResetCodeStep").classList.remove("hidden");
       setAuthMessage("If a Deluxe account uses that email, a verification code has been sent. Check your inbox and spam folder.");
